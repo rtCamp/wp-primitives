@@ -57,7 +57,7 @@
 			]
 		}
 	},
-	"minimum-stability": "stable",
+	"minimum-stability": "alpha",
 	"prefer-stable": true,
 	"scripts": {
 		"lint": "phpcs",
@@ -86,7 +86,7 @@
 		"phpstan/phpstan-deprecation-rules": "^2.0",
 		"phpstan/phpstan-phpunit": "^2.1",
 		"phpunit/phpunit": "^9.6",
-		"rtcamp/wp-phpcs": "^1.0",
+		"rtcamp/wp-phpcs": "^2.0",
 		"rtcamp/wp-phpstan": "^2.0",
 		"wp-phpunit/wp-phpunit": ">=6.9",
 		"yoast/phpunit-polyfills": "^4.0"
