@@ -5,8 +5,15 @@ includes:
     - vendor/rtcamp/wp-phpstan/phpstan.neon.dist
 
 parameters:
+    level: 8
+    phpVersion:
+        min: 80200
+        max: 80699
     tmpDir: tests/_output/phpstan
 
     paths:
         - inc
         - tests/phpstan
+    excludePaths:
+        - node_modules (?)
+        - vendor
