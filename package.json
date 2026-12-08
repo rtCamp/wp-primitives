@@ -22,18 +22,21 @@
 	"devDependencies": {
 		"@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
 		"@rtcamp/eslint-config": "2.0.0",
-		"@wordpress/env": "12.2.0",
+		"@wordpress/env": "12.3.0",
 		"@wordpress/prettier-config": "5.2.0",
-		"@wordpress/scripts": "37.2.0",
+		"@wordpress/scripts": "37.3.0",
 		"prettier": "npm:wp-prettier@3.9.6"
 	},
 	"overrides": {
-		"@wp-playground/storage": {
-			"isomorphic-git": "1.38.6"
-		},
 		"express": {
 			"qs": "6.16.2"
 		},
-		"prettier": "$prettier"
+		"prettier": "$prettier",
+		"@wordpress/env": {
+			"rimraf": "6.1.4"
+		},
+		"@wordpress/scripts": {
+			"markdownlint-cli": "0.50.1"
+		}
 	}
 }
