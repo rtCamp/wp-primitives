@@ -8,8 +8,8 @@
  *
  *   class FooPostType extends AbstractPostType {
  *       public static function get_slug(): string    { return 'foo'; }
- *       public function get_singular_label(): string { return 'Foo'; }
- *       public function get_plural_label(): string   { return 'Foos'; }
+ *       public function get_singular_label(): string { return __( 'Foo', 'text-domain' ); }
+ *       public function get_plural_label(): string   { return __( 'Foos', 'text-domain' ); }
  *       public function get_menu_icon(): string      { return 'dashicons-admin-post'; }
  *   }
  *
@@ -25,6 +25,50 @@ use rtCamp\WPPrimitives\Contracts\Interfaces\Registrable;
 
 /**
  * Class - AbstractPostType
+ *
+ * The PostTypeArgs shape mirrors the `$args` shape of register_post_type() in php-stubs/wordpress-stubs:
+ *
+ * @phpstan-type PostTypeArgs array{
+ *   label?: string,
+ *   labels?: array<string, string>,
+ *   description?: string,
+ *   public?: bool,
+ *   hierarchical?: bool,
+ *   exclude_from_search?: bool,
+ *   publicly_queryable?: bool,
+ *   show_ui?: bool,
+ *   show_in_menu?: bool|string,
+ *   show_in_nav_menus?: bool,
+ *   show_in_admin_bar?: bool,
+ *   show_in_rest?: bool,
+ *   rest_base?: string,
+ *   rest_namespace?: string,
+ *   rest_controller_class?: string,
+ *   autosave_rest_controller_class?: string|bool,
+ *   revisions_rest_controller_class?: string|bool,
+ *   late_route_registration?: bool,
+ *   menu_position?: int,
+ *   menu_icon?: string,
+ *   capability_type?: string|array{0: string, 1: string},
+ *   capabilities?: array<string, string>,
+ *   map_meta_cap?: bool,
+ *   supports?: array<int|string, mixed>|false,
+ *   register_meta_box_cb?: callable,
+ *   taxonomies?: array<string>,
+ *   has_archive?: bool|string,
+ *   rewrite?: bool|array{
+ *     slug?: string,
+ *     with_front?: bool,
+ *     feeds?: bool,
+ *     pages?: bool,
+ *     ep_mask?: int,
+ *   },
+ *   query_var?: string|bool,
+ *   can_export?: bool,
+ *   delete_with_user?: bool,
+ *   template?: array<mixed>,
+ *   template_lock?: string|false,
+ * }
  */
 abstract class AbstractPostType implements Registrable {
 	/**
@@ -37,14 +81,14 @@ abstract class AbstractPostType implements Registrable {
 	/**
 	 * Get the singular label (e.g. "Article").
 	 *
-	 * @return non-empty-string
+	 * Should be translated using `__()` or `_x()` functions.
 	 */
 	abstract public function get_singular_label(): string;
 
 	/**
 	 * Get the plural label (e.g. "Articles").
 	 *
-	 * @return non-empty-string
+	 * Should be translated using `__()` or `_x()` functions.
 	 */
 	abstract public function get_plural_label(): string;
 
@@ -103,7 +147,7 @@ abstract class AbstractPostType implements Registrable {
 	 * To change a single option, override its helper method, such as get_editor_supports() or is_hierarchical(),
 	 * or use get_custom_options().
 	 *
-	 * @return array<string, mixed>
+	 * @return PostTypeArgs
 	 */
 	public function get_options(): array {
 		$options = [
@@ -124,18 +168,15 @@ abstract class AbstractPostType implements Registrable {
 			$options['menu_position'] = $menu_position;
 		}
 
-		$options = array_merge( $options, $this->get_custom_options() );
-
-		return $options;
+		return array_merge( $options, $this->get_custom_options() );
 	}
 
 	/**
 	 * Get extra options to merge into the register_post_type() args.
 	 *
-	 * Override to add or override any options not covered by the other
-	 * helper methods.
+	 * Override to add or override any options not covered by the other helper methods.
 	 *
-	 * @return array<string, mixed>
+	 * @return PostTypeArgs
 	 */
 	protected function get_custom_options(): array {
 		return [];
