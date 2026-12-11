@@ -9,8 +9,8 @@
  *   class FooTaxonomy extends AbstractTaxonomy {
  *       public static function get_slug(): string         { return 'foo'; }
  *       public static function get_object_types(): array  { return [ 'post' ]; }
- *       public function get_singular_label(): string      { return 'Foo'; }
- *       public function get_plural_label(): string        { return 'Foos'; }
+ *       public function get_singular_label(): string      { return __( 'Foo', 'text-domain' ); }
+ *       public function get_plural_label(): string        { return __( 'Foos', 'text-domain' ); }
  *   }
  *
  * @package rtCamp\WPPrimitives\Contracts\Abstracts
@@ -25,6 +25,49 @@ use rtCamp\WPPrimitives\Contracts\Interfaces\Registrable;
 
 /**
  * Class - AbstractTaxonomy
+ *
+ * The `TaxonomyArgs` shape mirrors the `$args` shape of register_taxonomy() in php-stubs/wordpress-stubs.
+ *
+ * @phpstan-type TaxonomyArgs array{
+ *   labels?: array<string, string>,
+ *   description?: string,
+ *   public?: bool,
+ *   publicly_queryable?: bool,
+ *   hierarchical?: bool,
+ *   show_ui?: bool,
+ *   show_in_menu?: bool,
+ *   show_in_nav_menus?: bool,
+ *   show_in_rest?: bool,
+ *   rest_base?: string,
+ *   rest_namespace?: string,
+ *   rest_controller_class?: string,
+ *   show_tagcloud?: bool,
+ *   show_in_quick_edit?: bool,
+ *   show_admin_column?: bool,
+ *   meta_box_cb?: bool|callable,
+ *   meta_box_sanitize_cb?: callable,
+ *   capabilities?: array{
+ *     manage_terms?: string,
+ *     edit_terms?: string,
+ *     delete_terms?: string,
+ *     assign_terms?: string,
+ *   },
+ *   rewrite?: bool|array{
+ *     slug?: string,
+ *     with_front?: bool,
+ *     hierarchical?: bool,
+ *     ep_mask?: int,
+ *   },
+ *   query_var?: string|bool,
+ *   update_count_callback?: callable,
+ *   default_term?: string|array{
+ *     name?: string,
+ *     slug?: string,
+ *     description?: string,
+ *   },
+ *   sort?: bool,
+ *   args?: array<string, mixed>,
+ * }
  */
 abstract class AbstractTaxonomy implements Registrable {
 	/**
@@ -46,14 +89,14 @@ abstract class AbstractTaxonomy implements Registrable {
 	/**
 	 * Get the singular label (e.g. "Genre").
 	 *
-	 * @return non-empty-string
+	 * Should be translated using `__()` or `_x()` functions.
 	 */
 	abstract public function get_singular_label(): string;
 
 	/**
 	 * Get the plural label (e.g. "Genres").
 	 *
-	 * @return non-empty-string
+	 * Should be translated using `__()` or `_x()` functions.
 	 */
 	abstract public function get_plural_label(): string;
 
@@ -92,7 +135,7 @@ abstract class AbstractTaxonomy implements Registrable {
 	 * To change a single option, override its helper method, such as
 	 * is_hierarchical() or get_labels(), or use get_custom_options().
 	 *
-	 * @return array<string, mixed>
+	 * @return TaxonomyArgs
 	 */
 	public function get_options(): array {
 		$options = [
@@ -112,10 +155,9 @@ abstract class AbstractTaxonomy implements Registrable {
 	/**
 	 * Get extra options to merge into the register_taxonomy() args.
 	 *
-	 * Override to add or override any options not covered by the other
-	 * helper methods.
+	 * Override to add or override any options not covered by the other helper methods.
 	 *
-	 * @return array<string, mixed>
+	 * @return TaxonomyArgs
 	 */
 	protected function get_custom_options(): array {
 		return [];
