@@ -61,6 +61,28 @@ final class AbstractPostTypeTest extends TestCase {
 		$this->assertArrayNotHasKey( 'menu_position', $options );
 	}
 
+	/**
+	 * An unset menu icon should not appear in the options array.
+	 */
+	public function test_get_options_excludes_menu_icon_when_null(): void {
+		$post_type = new class() extends AbstractPostType {
+			public static function get_slug(): string {
+				return 'book';
+			}
+
+			public function get_singular_label(): string {
+				return 'Book';
+			}
+
+			public function get_plural_label(): string {
+				return 'Books';
+			}
+		};
+
+		$this->assertNull( $post_type->get_menu_icon() );
+		$this->assertArrayNotHasKey( 'menu_icon', $post_type->get_options() );
+	}
+
 	public function test_get_options_includes_menu_position_when_set(): void {
 		$post_type = new class() extends AbstractPostType {
 			public static function get_slug(): string {

@@ -13,7 +13,7 @@ use rtCamp\WPPrimitives\Contracts\Abstracts\AbstractPostType;
 use function PHPStan\Testing\assertType;
 
 /**
- * A post type with translated labels and typed custom options.
+ * A post type with translated labels, no menu icon and typed custom options.
  */
 final class PostTypeFixture extends AbstractPostType {
 	/**
@@ -40,13 +40,6 @@ final class PostTypeFixture extends AbstractPostType {
 	/**
 	 * {@inheritDoc}
 	 */
-	public function get_menu_icon(): string {
-		return 'dashicons-book';
-	}
-
-	/**
-	 * {@inheritDoc}
-	 */
 	public function get_labels(): array {
 		return array_merge(
 			parent::get_labels(),
@@ -65,7 +58,10 @@ final class PostTypeFixture extends AbstractPostType {
 	}
 }
 
-$options = ( new PostTypeFixture() )->get_options();
+$post_type = new PostTypeFixture();
+$options   = $post_type->get_options();
+
+assertType( 'string|null', $post_type->get_menu_icon() );
 
 if ( isset( $options['menu_position'], $options['rewrite'], $options['has_archive'] ) ) {
 	assertType( 'int', $options['menu_position'] );

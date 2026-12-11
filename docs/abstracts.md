@@ -20,7 +20,7 @@ So the lifecycle is always: the loader calls `register_hooks()` → that adds an
 | Abstract                   | Registers on                                                 | You must implement                                                                                   |
 | -------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | `AbstractModule`           | — (loads children immediately)                               | `get_classes()`                                                                                      |
-| `AbstractPostType`         | `init`                                                       | `get_slug()`, `get_singular_label()`, `get_plural_label()`, `get_menu_icon()`                        |
+| `AbstractPostType`         | `init`                                                       | `get_slug()`, `get_singular_label()`, `get_plural_label()`                                           |
 | `AbstractTaxonomy`         | `init`                                                       | `get_slug()`, `get_object_types()`, `get_singular_label()`, `get_plural_label()`                     |
 | `AbstractBlock`            | `init`                                                       | `get_name()`, `render()`                                                                             |
 | `AbstractShortcode`        | `init`                                                       | `get_tag()`, `render()`                                                                              |
@@ -56,14 +56,13 @@ Because a module is itself a `Loader`, services it loads can be `Shareable` and 
 
 [`AbstractPostType.php`](../inc/Contracts/Abstracts/AbstractPostType.php) — the richest abstract. Declare the identity; the base builds the full `register_post_type()` args and registers on `init`.
 
-**Must implement:** `get_slug()` (static), `get_singular_label()`, `get_plural_label()`, `get_menu_icon()`.
+**Must implement:** `get_slug()` (static), `get_singular_label()`, `get_plural_label()`.
 
 ```php
 final class ArticlePostType extends AbstractPostType {
     public static function get_slug(): string    { return 'article'; }
     public function get_singular_label(): string { return __( 'Article', 'my-plugin' ); }
     public function get_plural_label(): string   { return __( 'Articles', 'my-plugin' ); }
-    public function get_menu_icon(): string      { return 'dashicons-media-document'; }
 }
 ```
 
@@ -75,6 +74,7 @@ That's a complete, REST-enabled, archive-having post type. To go further, overri
 | `get_supported_taxonomies()` | `[]`                                                   | associate taxonomies (registered against this type via `register_taxonomy_for_object_type()`). |
 | `is_hierarchical()`          | `false`                                                | make it page-like.                                                                             |
 | `get_menu_position()`        | `null`                                                 | place it in the admin menu.                                                                    |
+| `get_menu_icon()`            | `null` (WordPress' default icon)                       | set a Dashicons class, a base64 SVG, a URL, or `'none'`.                                       |
 | `get_labels()`               | name + singular_name                                   | supply the full label set.                                                                     |
 | `get_custom_options()`       | `[]`                                                   | merge in any other `register_post_type()` arg.                                                 |
 | `get_options()`              | the assembled array                                    | replace the whole args array (rarely needed).                                                  |
