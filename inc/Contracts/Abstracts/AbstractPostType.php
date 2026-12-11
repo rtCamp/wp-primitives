@@ -10,7 +10,7 @@
  *       public static function get_slug(): string    { return 'foo'; }
  *       public function get_singular_label(): string { return __( 'Foo', 'text-domain' ); }
  *       public function get_plural_label(): string   { return __( 'Foos', 'text-domain' ); }
- *       public function get_menu_icon(): string      { return 'dashicons-admin-post'; }
+ *       public function get_menu_icon(): ?string { return null; }
  *   }
  *
  * @package rtCamp\WPPrimitives\Contracts\Abstracts
@@ -95,12 +95,15 @@ abstract class AbstractPostType implements Registrable {
 	/**
 	 * Get the menu icon.
 	 *
-	 * Can be a Dashicons class ('dashicons-admin-post'), a base64-encoded
-	 * SVG, a URL, or 'none' to leave it empty for CSS.
+	 * Can be a Dashicons class ('dashicons-admin-post'), a base64-encoded SVG, a URL, or 'none' to leave it empty for CSS.
+	 *
+	 * When `null`, WordPress will use the default icon.
 	 *
 	 * @see https://developer.wordpress.org/resource/dashicons/
 	 */
-	abstract public function get_menu_icon(): string;
+	public function get_menu_icon(): ?string {
+		return null;
+	}
 
 	/**
 	 * {@inheritDoc}
@@ -159,9 +162,13 @@ abstract class AbstractPostType implements Registrable {
 			'show_in_nav_menus' => false,
 			'show_in_rest'      => true,
 			'supports'          => $this->get_editor_supports(),
-			'menu_icon'         => $this->get_menu_icon(),
 			'hierarchical'      => $this->is_hierarchical(),
 		];
+
+		$menu_icon = $this->get_menu_icon();
+		if ( null !== $menu_icon ) {
+			$options['menu_icon'] = $menu_icon;
+		}
 
 		$menu_position = $this->get_menu_position();
 		if ( null !== $menu_position ) {
