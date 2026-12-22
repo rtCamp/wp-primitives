@@ -55,6 +55,20 @@ Two consequences:
 
 No other 1.0.1 change is consumer-visible. See [contracts.md](contracts.md#singleton) for the full trait reference.
 
+## Next release: `TemplateLoader::render()` returns `bool`
+
+**Affects:** any class that extends `TemplateLoader` and overrides `render()`.
+
+`render()` now returns `true` when a template was loaded and `false` when none was found. An override that still declares `: void` causes a fatal error, so change its return type and return a value:
+
+```php
+public function render( string $slug, ?string $name = null, array $args = [] ): bool {
+    return parent::render( $slug, $name, $args );
+}
+```
+
+Code that only calls `render()` needs no change.
+
 ## When an upgrade breaks something
 
 Framework failures are mostly loud — see [troubleshooting.md](troubleshooting.md) for the symptom → cause table, then the changelog entry for the release you moved to.

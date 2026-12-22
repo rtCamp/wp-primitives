@@ -92,13 +92,15 @@ class TemplateLoader {
 	 * Render a template part, echoing its output.
 	 *
 	 * Resolves the template from the child theme, parent theme or package, and loads it with load_template()
-	 * and the filtered arguments. Does nothing when no template is found.
+	 * and the filtered arguments.
 	 *
 	 * @param non-empty-string     $slug Template slug.
 	 * @param string|null          $name Optional. Template variation name.
 	 * @param array<string, mixed> $args Optional. Data passed to the template.
+	 *
+	 * @return bool True if a template was loaded, false if none was found.
 	 */
-	public function render( string $slug, ?string $name = null, array $args = [] ): void {
+	public function render( string $slug, ?string $name = null, array $args = [] ): bool {
 		/**
 		 * Fires when a template part is requested.
 		 *
@@ -111,7 +113,7 @@ class TemplateLoader {
 		$located = $this->locate( $slug, $name );
 
 		if ( false === $located ) {
-			return;
+			return false;
 		}
 
 		/**
@@ -124,6 +126,8 @@ class TemplateLoader {
 		$args = (array) apply_filters( $this->hook( 'template_args' ), $args, $slug, $name );
 
 		load_template( $located, false, $args );
+
+		return true;
 	}
 
 	/**
