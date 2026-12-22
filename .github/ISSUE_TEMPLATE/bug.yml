@@ -7,13 +7,14 @@ body:
   - type: markdown
     attributes:
       value: >-
-        Only the first field is required. This repository is public, so leave
-        out secrets, client names and private URLs.
+        Found a security issue? Please
+        [report it privately](https://github.com/rtCamp/wp-primitives/security/advisories/new)
+        instead.
   - type: textarea
     id: what-happened
     attributes:
       label: What happened?
-      description: What you saw and what you expected. Errors, logs and screenshots can go here.
+      description: What you saw and what you expected. Paste errors, logs or screenshots here, with passwords, keys and private details removed.
     validations:
       required: true
   - type: textarea
@@ -27,7 +28,7 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: wp-primitives, PHP and WordPress, if they matter here.
-      placeholder: wp-primitives 2.1.0, PHP 8.3, WordPress 6.8
+      description: The wp-primitives, PHP and WordPress versions you use.
+      placeholder: wp-primitives 2.1.0, PHP 8.3, WordPress 7.1
     validations:
       required: false
