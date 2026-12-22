@@ -40,16 +40,35 @@ trait AssetLoaderTrait {
 	protected string $assets_dir;
 
 	/**
+	 * Text domain for script translations, or null to skip them.
+	 *
+	 * @var ?string
+	 */
+	private ?string $asset_text_domain = null;
+
+	/**
+	 * Absolute path to the script translation files, or '' for the default WordPress lookup.
+	 *
+	 * @var string
+	 */
+	private string $asset_languages_path = '';
+
+	/**
 	 * Set where assets are loaded from. Call this before registering any asset.
 	 *
-	 * @param string $base_dir   Base directory path (plugin or theme root).
-	 * @param string $base_url   Base URL (plugin or theme root URL).
-	 * @param string $assets_dir Built assets directory, relative to the base directory.
+	 * @param string  $base_dir      Base directory path (plugin or theme root).
+	 * @param string  $base_url      Base URL (plugin or theme root URL).
+	 * @param string  $assets_dir    Built assets directory, relative to the base directory.
+	 * @param ?string $text_domain   Optional. Text domain for script translations. Null to skip them.
+	 * @param ?string $languages_dir Optional. Script translation files directory, relative to the base directory. Null for the default WordPress lookup.
 	 */
-	protected function configure_asset_loader( string $base_dir, string $base_url, string $assets_dir ): void {
+	protected function configure_asset_loader( string $base_dir, string $base_url, string $assets_dir, ?string $text_domain = null, ?string $languages_dir = null ): void {
 		$this->base_dir   = '' !== $base_dir ? trailingslashit( $base_dir ) : '';
 		$this->base_url   = '' !== $base_url ? trailingslashit( $base_url ) : '';
 		$this->assets_dir = $assets_dir;
+
+		$this->asset_text_domain    = $text_domain;
+		$this->asset_languages_path = null !== $languages_dir ? $this->base_dir . untrailingslashit( $languages_dir ) : '';
 	}
 
 	/**
@@ -128,7 +147,7 @@ trait AssetLoaderTrait {
 	}
 
 	/**
-	 * Register a script.
+	 * Register a script, and its translations if a text domain is set and it depends on wp-i18n.
 	 *
 	 * @param non-empty-string   $handle   Name of the script. Should be unique.
 	 * @param string             $filename Path of the script relative to the assets directory, excluding the .js extension.
@@ -158,13 +177,20 @@ trait AssetLoaderTrait {
 			$args += [ 'in_footer' => true ];
 		}
 
-		return wp_register_script(
+		$registered = wp_register_script(
 			$handle,
 			$this->asset_src( $filename, 'js' ),
 			$deps,
 			$version,
 			$args
 		);
+
+		// wp_set_script_translations() adds wp-i18n as a dependency, so skip scripts that don't use it.
+		if ( $registered && null !== $this->asset_text_domain && in_array( 'wp-i18n', $deps, true ) ) {
+			wp_set_script_translations( $handle, $this->asset_text_domain, $this->asset_languages_path );
+		}
+
+		return $registered;
 	}
 
 	/**

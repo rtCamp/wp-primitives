@@ -43,12 +43,14 @@ class AssetLoader {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $base_dir   Base directory path (plugin or theme root).
-	 * @param string $base_url   Base URL (plugin or theme root URL).
-	 * @param string $assets_dir Built assets directory, relative to the base directory.
+	 * @param string  $base_dir      Base directory path (plugin or theme root).
+	 * @param string  $base_url      Base URL (plugin or theme root URL).
+	 * @param string  $assets_dir    Built assets directory, relative to the base directory.
+	 * @param ?string $text_domain   Optional. Text domain for script translations. Null to skip them.
+	 * @param ?string $languages_dir Optional. Script translation files directory, relative to the base directory. Null for the default WordPress lookup.
 	 */
-	public function __construct( string $base_dir, string $base_url, string $assets_dir ) {
-		$this->configure_asset_loader( $base_dir, $base_url, $assets_dir );
+	public function __construct( string $base_dir, string $base_url, string $assets_dir, ?string $text_domain = null, ?string $languages_dir = null ) {
+		$this->configure_asset_loader( $base_dir, $base_url, $assets_dir, $text_domain, $languages_dir );
 	}
 
 	/**
