@@ -61,13 +61,21 @@ An asset is then addressed by a path **relative to `$assets_dir`, without the ex
 
 | Method                                                                              | Registers                                                                         | Returns                                                                                                                                                          |
 | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `register_script( $handle, $filename, $deps = [], $ver = null, $in_footer = true )` | a script                                                                          | `bool` from `wp_register_script()`, or `false` if the file is missing                                                                                            |
+| `register_script( $handle, $filename, $deps = [], $ver = null, $args = true )`      | a script                                                                          | `bool` from `wp_register_script()`, or `false` if the file is missing                                                                                            |
 | `register_style( $handle, $filename, $deps = [], $ver = null, $media = 'all' )`     | a stylesheet                                                                      | `bool` from `wp_register_style()`, or `false` if missing                                                                                                         |
-| `register_script_module( $handle, $filename, $deps = [], $ver = null )`             | an ES module                                                                      | `false` if the file is missing, else `true` (core's `wp_register_script_module()` returns void, so success past the file check can't be reported more precisely) |
+| `register_script_module( $handle, $filename, $deps = [], $ver = null, $args = [] )` | an ES module                                                                      | `false` if the file is missing, else `true` (core's `wp_register_script_module()` returns void, so success past the file check can't be reported more precisely) |
 | `register_block_manifest( $block_path, $manifest_file )`                            | all blocks in a manifest via `wp_register_block_types_from_metadata_collection()` | `void`                                                                                                                                                           |
 | `has_asset( $filename, $extension )`                                                | —                                                                                 | `bool` — does the file exist under base+assets                                                                                                                   |
 
 These **register**; they don't enqueue. Call `wp_enqueue_script()` / `wp_enqueue_style()` with the handle afterwards (the `ComponentLoader` does this for you for component assets).
+
+`$args` is passed to the core function. For `register_script()` it can also be a boolean, meaning "load in the footer". An array loads in the footer too, unless it sets `in_footer` to `false`:
+
+```php
+$this->register_script( 'my-app', 'app', args: [ 'strategy' => 'defer' ] );
+```
+
+`fetchpriority` and the `register_script_module()` `$args` need WordPress 6.9+, and `module_dependencies` needs 7.0+. Older versions ignore them.
 
 Asset filenames may contain relative subdirectories. A filename containing `..` is treated as missing.
 

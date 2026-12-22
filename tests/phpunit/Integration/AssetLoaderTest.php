@@ -70,6 +70,60 @@ final class AssetLoaderTest extends TestCase {
 		$this->assertSame( 1, $script->extra['group'] ?? null );
 	}
 
+	public function test_register_script_in_footer_boolean_still_works(): void {
+		$this->write_asset( 'assets/build/js/app.js', 'console.log(1);' );
+
+		$this->loader->register_script( 'head', 'js/app', [], null, false );
+		$this->loader->register_script( 'footer', 'js/app', [], null, true );
+
+		$this->assertArrayNotHasKey( 'group', $this->registered_script( 'head' )->extra );
+		$this->assertSame( 1, $this->registered_script( 'footer' )->extra['group'] ?? null );
+	}
+
+	public function test_register_script_passes_args_and_defaults_to_the_footer(): void {
+		$this->write_asset( 'assets/build/js/app.js', 'console.log(1);' );
+
+		$this->assertTrue( $this->loader->register_script( 'app', 'js/app', args: [ 'strategy' => 'defer' ] ) );
+
+		$script = $this->registered_script( 'app' );
+		$this->assertSame( 'defer', $script->extra['strategy'] ?? null );
+		$this->assertSame( 1, $script->extra['group'] ?? null );
+	}
+
+	public function test_register_script_args_can_opt_out_of_the_footer(): void {
+		$this->write_asset( 'assets/build/js/app.js', 'console.log(1);' );
+
+		$this->loader->register_script( 'app', 'js/app', args: [ 'in_footer' => false ] );
+
+		$this->assertArrayNotHasKey( 'group', $this->registered_script( 'app' )->extra );
+	}
+
+	public function test_fetchpriority_reaches_scripts_and_modules(): void {
+		if ( ! is_wp_version_compatible( '6.9' ) ) {
+			$this->markTestSkipped( 'fetchpriority was added in WordPress 6.9.' );
+		}
+
+		$this->write_asset( 'assets/build/js/app.js', 'console.log(1);' );
+
+		$this->loader->register_script( 'app', 'js/app', args: [ 'fetchpriority' => 'low' ] );
+		$this->loader->register_script_module( '@my/app', 'js/app', args: [ 'fetchpriority' => 'low' ] );
+
+		$this->assertSame( 'low', $this->registered_script( 'app' )->extra['fetchpriority'] ?? null );
+		$this->assertSame( 'low', $this->registered_script_module( '@my/app' )['fetchpriority'] ?? null );
+	}
+
+	public function test_unsupported_args_are_ignored_on_older_wordpress(): void {
+		if ( is_wp_version_compatible( '6.9' ) ) {
+			$this->markTestSkipped( 'WordPress 6.9+ supports fetchpriority.' );
+		}
+
+		$this->write_asset( 'assets/build/js/app.js', 'console.log(1);' );
+
+		$this->assertTrue( $this->loader->register_script( 'app', 'js/app', args: [ 'fetchpriority' => 'low' ] ) );
+		$this->assertTrue( $this->loader->register_script_module( '@my/app', 'js/app', args: [ 'fetchpriority' => 'low' ] ) );
+		$this->assertNotNull( $this->registered_script_module( '@my/app' ) );
+	}
+
 	public function test_register_style_builds_src_and_reads_manifest(): void {
 		$this->write_asset( 'assets/build/css/app.css', '.a{}' );
 		$this->write_asset(
