@@ -77,9 +77,9 @@ class AssetLoader {
 	/**
 	 * Prefix a short name with HANDLE_PREFIX to form an asset handle.
 	 *
-	 * @param string $name Short handle name.
+	 * @param non-empty-string $name Short handle name.
 	 *
-	 * @return string Prefixed handle.
+	 * @return non-empty-string Prefixed handle.
 	 */
 	public function handle( string $name ): string {
 		return static::HANDLE_PREFIX . $name;
