@@ -94,7 +94,7 @@ class TemplateLoader {
 	 * Resolves the template from the child theme, parent theme or package, and loads it with load_template()
 	 * and the filtered arguments. Does nothing when no template is found.
 	 *
-	 * @param non-empty-string     $slug Template slug.
+	 * @param string               $slug Template slug.
 	 * @param string|null          $name Optional. Template variation name.
 	 * @param array<string, mixed> $args Optional. Data passed to the template.
 	 */
@@ -102,7 +102,7 @@ class TemplateLoader {
 		/**
 		 * Fires when a template part is requested.
 		 *
-		 * @param non-empty-string     $slug Template slug.
+		 * @param string               $slug Template slug.
 		 * @param string|null          $name Template variation name.
 		 * @param array<string, mixed> $args Data to pass to the template.
 		 */
@@ -118,7 +118,7 @@ class TemplateLoader {
 		 * Filters the arguments passed to the template.
 		 *
 		 * @param array<string, mixed> $args Data to pass to the template.
-		 * @param non-empty-string     $slug Template slug.
+		 * @param string               $slug Template slug.
 		 * @param string|null          $name Template variation name.
 		 */
 		$args = (array) apply_filters( $this->hook( 'template_args' ), $args, $slug, $name );
@@ -129,7 +129,7 @@ class TemplateLoader {
 	/**
 	 * Render a template part and return its output as a string.
 	 *
-	 * @param non-empty-string     $slug Template slug.
+	 * @param string               $slug Template slug.
 	 * @param string|null          $name Optional. Template variation name.
 	 * @param array<string, mixed> $args Optional. Data passed to the template.
 	 *
@@ -154,8 +154,8 @@ class TemplateLoader {
 	/**
 	 * Locate a template part's file without rendering it.
 	 *
-	 * @param non-empty-string $slug Template slug.
-	 * @param string|null      $name Optional. Template variation name.
+	 * @param string      $slug Template slug.
+	 * @param string|null $name Optional. Template variation name.
 	 *
 	 * @return string|false Located template path, or false if not found.
 	 */
