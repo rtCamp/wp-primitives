@@ -41,7 +41,7 @@ This keeps the search list minimal and correct without the consumer configuring 
 
 ## AssetLoader
 
-[`inc/AssetLoader.php`](../inc/AssetLoader.php) — a concrete, injectable loader for built front-end assets. It's a plain class (not a trait) specifically so it has an **instance identity**: a consumer either extends it or holds one and passes it around. It's the building block the other two loaders resolve assets through.
+[`inc/AssetLoader.php`](../inc/AssetLoader.php) — a concrete, injectable loader for built front-end assets. It has an **instance identity**: a consumer either extends it or holds one and passes it around. It's the building block the other two loaders resolve assets through. If nothing else needs the loader, use [`AssetLoaderTrait`](#assetloadertrait) instead.
 
 ### Construction
 
@@ -88,6 +88,30 @@ add_action( 'wp_enqueue_scripts', function () use ( $assets ) {
     wp_enqueue_script( 'my-app' );
 } );
 ```
+
+### AssetLoaderTrait
+
+[`inc/Contracts/Traits/AssetLoaderTrait.php`](../inc/Contracts/Traits/AssetLoaderTrait.php) holds the registration methods above as `protected`, for a class that already has a parent or shouldn't expose them. Call `configure_asset_loader()` before registering anything:
+
+```php
+final class Assets implements Registrable {
+    use AssetLoaderTrait;
+
+    public function __construct() {
+        $this->configure_asset_loader( MY_PLUGIN_PATH, MY_PLUGIN_URL, 'build' );
+    }
+
+    public function register_hooks(): void {
+        add_action( 'wp_enqueue_scripts', [ $this, 'register_assets' ] );
+    }
+
+    public function register_assets(): void {
+        $this->register_script( 'my-app', 'app' );
+    }
+}
+```
+
+`handle()` and `HANDLE_PREFIX` are only on `AssetLoader`, because PHP doesn't let a class redefine a constant from a trait it uses. `ComponentLoader` needs an `AssetLoader` instance.
 
 ---
 

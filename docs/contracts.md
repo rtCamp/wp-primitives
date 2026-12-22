@@ -170,6 +170,10 @@ Points that matter:
 - `__clone()` and `__wakeup()` are `final` and emit `_doing_it_wrong()` — the instance can't be duplicated or revived through deserialization.
 - The trait's docblock states up front that singletons are an anti-pattern; prefer dependency injection (or `Shareable` + `get_shared()`) and keep this for genuine process globals.
 
+### `AssetLoaderTrait`
+
+Registers built scripts, styles, script modules and block manifests from inside a class that can't or shouldn't extend `AssetLoader`. See [loaders.md](loaders.md#assetloadertrait).
+
 ## `Container`
 
 [`inc/Container.php`](../inc/Container.php) — strictly it lives at the `inc/` root rather than under `Contracts/`, but it's the storage half of the `Loader`, so it's documented here.
