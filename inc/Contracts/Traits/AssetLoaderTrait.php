@@ -7,7 +7,7 @@
  *
  * @package rtCamp\WPPrimitives\Contracts\Traits
  *
- * @since 2.2.0
+ * @since 2.3.0
  */
 
 declare( strict_types = 1 );
