@@ -8,6 +8,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Repository files for outside contributors. Bug report and feature request issue forms replace blank issues, and `config.yml` sends security reports to private vulnerability reporting. `.github/CODEOWNERS` requests reviews from the maintainers. `.github/labels.yml` records the label set shared across the rtCamp framework repositories, plus this repository's `Scope:` labels, for maintainers to apply with `gh label create --force`. `.github/release.yml` now groups GitHub's generated release notes by those labels. All of it stays under `.github/`, which the Composer archive already leaves out.
 
+## [2.2.0](https://github.com/rtCamp/wp-primitives/compare/v2.1.0...v2.2.0) (2026-12-22)
+
+
+### Added
+
+* **code quality:** type post type and taxonomy options with the stubs' array shapes ([#136](https://github.com/rtCamp/wp-primitives/issues/136)) ([bbf542b](https://github.com/rtCamp/wp-primitives/commit/bbf542b470be84ab7e5b2fcf9ebf5e1e7ef7a6b0))
+* make Post Type `menu_icon` optional ([#137](https://github.com/rtCamp/wp-primitives/issues/137)) ([9c29ae8](https://github.com/rtCamp/wp-primitives/commit/9c29ae84d2e47b28b89022395fbc6930ba2be3c8))
+* return bool from TemplateLoader::render() ([#153](https://github.com/rtCamp/wp-primitives/issues/153)) ([d8922a1](https://github.com/rtCamp/wp-primitives/commit/d8922a1fb7dd83d392c40aad1d072ed2d9564148))
+* type post type and taxonomy options with the stubs' array shapes ([bbf542b](https://github.com/rtCamp/wp-primitives/commit/bbf542b470be84ab7e5b2fcf9ebf5e1e7ef7a6b0))
+
+
+### Fixed
+
+* accept any string slug in TemplateLoader ([#155](https://github.com/rtCamp/wp-primitives/issues/155)) ([92b1d7e](https://github.com/rtCamp/wp-primitives/commit/92b1d7e2ea14acabd830210ab57e7dcd5f99d024))
+* remediate PHPStan level 8 issues ([#117](https://github.com/rtCamp/wp-primitives/issues/117)) ([d70ca3a](https://github.com/rtCamp/wp-primitives/commit/d70ca3a14d7b81cec0299287b6c85d1194f48430))
+* return non-empty-string from AssetLoader::handle() ([#149](https://github.com/rtCamp/wp-primitives/issues/149)) ([fd22b3c](https://github.com/rtCamp/wp-primitives/commit/fd22b3c63cdc7eaba9dd2055f3dd54a3d5a5c4b7))
+
 ## [2.1.0] - 2026-10-02
 
 ### Added

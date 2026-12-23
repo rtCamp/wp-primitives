@@ -208,7 +208,7 @@ Constructor args:
 ### Rendering
 
 ```php
-$templates->render( 'content', 'card', [ 'title' => 'Hello' ] );      // echo
+$templates->render( 'content', 'card', [ 'title' => 'Hello' ] );      // echo; true, or false if not found
 $html = $templates->get( 'content', 'card', [ 'title' => 'Hello' ] ); // string
 $path = $templates->locate( 'content', 'card' );                      // path or false
 ```
@@ -220,7 +220,7 @@ Given `slug` + optional `name`, it searches `{slug}-{name}.php` then `{slug}.php
 - **Candidate paths are sanitised** segment by segment with `sanitize_file_name()`, dropping empties and `..`, so a slug/name can't traverse out of the search roots.
 - **Filter hooks at every step**, all prefixed: `{prefix}/get_template_part_{slug}` (action), `{prefix}/template_file_names`, `{prefix}/template_args`, `{prefix}/template_paths`, and `{prefix}/located_template`. The paths filter is keyed by numeric priority (lower = higher precedence) so a consumer can splice a layer in between the defaults.
 - **Per-request location cache**, cleared with `clear_cache()`.
-- A missing template is a silent no-op (`render()` echoes nothing, `locate()` returns `false`).
+- A missing template is a silent no-op: `render()` echoes nothing and returns `false`, and `locate()` returns `false`.
 
 ### Template hooks
 

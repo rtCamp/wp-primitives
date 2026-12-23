@@ -246,6 +246,24 @@ final class TemplateLoaderTest extends TestCase {
 		);
 	}
 
+	public function test_render_returns_true_when_a_template_is_loaded(): void {
+		$this->use_single_theme();
+		$this->write( $this->tmp . '/plugin/templates/card.php', '<?php echo "RENDERED";' );
+
+		ob_start();
+		$rendered = $this->loader()->render( 'card' );
+		$output   = (string) ob_get_clean();
+
+		$this->assertTrue( $rendered );
+		$this->assertSame( 'RENDERED', $output );
+	}
+
+	public function test_render_returns_false_when_no_template_is_found(): void {
+		$this->use_single_theme();
+
+		$this->assertFalse( $this->loader()->render( 'missing' ) );
+	}
+
 	public function test_locate_does_not_render(): void {
 		$this->use_single_theme();
 		$this->write( $this->tmp . '/plugin/templates/card.php', '<?php echo "RENDERED";' );
