@@ -38,7 +38,7 @@ Flag real contract/security violations, not style. Allow any correct implementat
 
 ## WordPress conventions
 
-- i18n: wrap user strings with the package text domain (`__()`, `esc_html__()`).
+- i18n: wrap user strings with the package text domain (`__()`, `esc_html__()`). For JS strings, pass the text domain to `AssetLoader`/`AssetLoaderTrait`; it sets the script translations.
 - Assets: register built files with `AssetLoader`, or `AssetLoaderTrait` inside a class; `wp_enqueue_script/style` on the enqueue hooks, conditional per screen; never inline `<script>`/`<style>` in PHP.
 - Cache expensive queries (transients/object cache) with invalidation; avoid heavy work every request.
 - Settings API: a `sanitize_callback` per setting.
