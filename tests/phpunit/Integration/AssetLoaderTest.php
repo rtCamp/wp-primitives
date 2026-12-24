@@ -108,6 +108,51 @@ final class AssetLoaderTest extends TestCase {
 		$this->assertSame( 'low', $this->registered_script_module( '@my/app' )['fetchpriority'] ?? null );
 	}
 
+	public function test_script_translations_are_set_when_the_script_uses_wp_i18n(): void {
+		$this->write_asset( 'assets/build/js/app.js', 'console.log(1);' );
+
+		$loader = new AssetLoader( $this->temp_dir, $this->base_url, 'assets/build', 'my-plugin', 'languages/' );
+		$loader->register_script( 'app', 'js/app', [ 'wp-i18n' ] );
+
+		$script = $this->registered_script( 'app' );
+		$this->assertSame( 'my-plugin', $script->textdomain );
+		$this->assertSame( $this->temp_dir . '/languages', $script->translations_path );
+	}
+
+	public function test_script_translations_use_the_default_location_without_a_languages_dir(): void {
+		$this->write_asset( 'assets/build/js/app.js', 'console.log(1);' );
+
+		$loader = new AssetLoader( $this->temp_dir, $this->base_url, 'assets/build', 'my-plugin' );
+		$loader->register_script( 'app', 'js/app', [ 'wp-i18n' ] );
+
+		$script = $this->registered_script( 'app' );
+		$this->assertSame( 'my-plugin', $script->textdomain );
+		$this->assertSame( '', $script->translations_path );
+	}
+
+	public function test_script_translations_are_skipped_when_not_needed(): void {
+		$this->write_asset( 'assets/build/js/app.js', 'console.log(1);' );
+
+		$loader = new AssetLoader( $this->temp_dir, $this->base_url, 'assets/build', 'my-plugin' );
+		$loader->register_script( 'no-i18n', 'js/app' );
+		$this->loader->register_script( 'no-domain', 'js/app', [ 'wp-i18n' ] );
+
+		$this->assertNull( $this->registered_script( 'no-i18n' )->textdomain );
+		$this->assertNotContains( 'wp-i18n', $this->registered_script( 'no-i18n' )->deps );
+		$this->assertNull( $this->registered_script( 'no-domain' )->textdomain );
+	}
+
+	public function test_registering_an_existing_handle_keeps_its_translations(): void {
+		$this->write_asset( 'assets/build/js/app.js', 'console.log(1);' );
+
+		$first  = new AssetLoader( $this->temp_dir, $this->base_url, 'assets/build', 'first' );
+		$second = new AssetLoader( $this->temp_dir, $this->base_url, 'assets/build', 'second' );
+
+		$this->assertTrue( $first->register_script( 'app', 'js/app', [ 'wp-i18n' ] ) );
+		$this->assertFalse( $second->register_script( 'app', 'js/app', [ 'wp-i18n' ] ) );
+		$this->assertSame( 'first', $this->registered_script( 'app' )->textdomain );
+	}
+
 	public function test_register_style_builds_src_and_reads_manifest(): void {
 		$this->write_asset( 'assets/build/css/app.css', '.a{}' );
 		$this->write_asset(

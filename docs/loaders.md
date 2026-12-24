@@ -46,12 +46,16 @@ This keeps the search list minimal and correct without the consumer configuring 
 ### Construction
 
 ```php
-new AssetLoader( $base_dir, $base_url, $assets_dir );
+new AssetLoader( $base_dir, $base_url, $assets_dir, $text_domain, $languages_dir );
 ```
 
 - `$base_dir` — filesystem root of the package (plugin/theme), trailing-slashed internally.
 - `$base_url` — matching URL root.
 - `$assets_dir` — built-assets directory **relative** to the base (no surrounding slashes), e.g. `build`.
+- `$text_domain` — optional. When set, `register_script()` calls `wp_set_script_translations()` for every script that depends on `wp-i18n`.
+- `$languages_dir` — optional. Directory with the script translation JSON files, **relative** to the base, e.g. `languages`. Leave it out to use the default WordPress lookup.
+
+When a theme overrides a component's script, `ComponentLoader` registers the theme's file without translations, because its strings may use a different text domain.
 
 An asset is then addressed by a path **relative to `$assets_dir`, without the extension** — e.g. `register_script( 'my-app', 'app' )` looks for `<base_dir>/<assets_dir>/app.js`.
 
@@ -91,7 +95,7 @@ Explicit `$deps` / `$ver` arguments always win over the manifest. Pass `$deps` e
 
 ### AssetLoaderTrait
 
-[`inc/Contracts/Traits/AssetLoaderTrait.php`](../inc/Contracts/Traits/AssetLoaderTrait.php) holds the registration methods above as `protected`, for a class that already has a parent or shouldn't expose them. Call `configure_asset_loader()` before registering anything:
+[`inc/Contracts/Traits/AssetLoaderTrait.php`](../inc/Contracts/Traits/AssetLoaderTrait.php) holds the registration methods above as `protected`, for a class that already has a parent or shouldn't expose them. Call `configure_asset_loader()`, which takes the same arguments as the `AssetLoader` constructor, before registering anything:
 
 ```php
 final class Assets implements Registrable {
