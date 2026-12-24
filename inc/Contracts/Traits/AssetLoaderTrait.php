@@ -16,17 +16,6 @@ namespace rtCamp\WPPrimitives\Contracts\Traits;
 
 /**
  * Trait - AssetLoaderTrait
- *
- * @phpstan-type ScriptArgs array{
- *   in_footer?: bool,
- *   strategy?: 'async'|'defer',
- *   fetchpriority?: 'low'|'auto'|'high',
- *   module_dependencies?: array<non-empty-string|array{id: non-empty-string, ...}>,
- * }
- * @phpstan-type ScriptModuleArgs array{
- *   in_footer?: bool,
- *   fetchpriority?: 'low'|'auto'|'high',
- * }
  */
 trait AssetLoaderTrait {
 	/**
@@ -147,7 +136,12 @@ trait AssetLoaderTrait {
 	 * @param ?string            $ver      Optional. Version string. Inherited from the asset file (or filemtime) if null.
 	 * @param bool|array         $args     Optional. Whether to load the script in the footer, or the $args array for wp_register_script(). An array loads in the footer unless it sets `in_footer` to false.
 	 *
-	 * @phpstan-param bool|ScriptArgs $args
+	 * @phpstan-param bool|array{
+	 *   in_footer?: bool,
+	 *   strategy?: 'async'|'defer',
+	 *   fetchpriority?: 'low'|'auto'|'high',
+	 *   module_dependencies?: array<non-empty-string|array{id: non-empty-string, ...}>,
+	 * } $args
 	 *
 	 * @return bool True on success; false if the asset file is missing.
 	 */
@@ -211,7 +205,10 @@ trait AssetLoaderTrait {
 	 * @param ?string                                               $ver      Optional. Version string. Inherited from the asset file (or filemtime) if null.
 	 * @param array                                                 $args     Optional. The $args array for wp_register_script_module(). Ignored before WordPress 6.9.
 	 *
-	 * @phpstan-param ScriptModuleArgs $args
+	 * @phpstan-param array{
+	 *   in_footer?: bool,
+	 *   fetchpriority?: 'low'|'auto'|'high',
+	 * } $args
 	 *
 	 * @return bool False if the asset file is missing, otherwise true. wp_register_script_module()
 	 *              returns void, so a failure after the file check is not reported.
