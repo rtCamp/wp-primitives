@@ -10,7 +10,7 @@ This guide shows the smallest complete integration: install the package, boot it
 ## Requirements
 
 - PHP 8.2 or newer
-- WordPress 6.5 or newer
+- WordPress 6.9 or newer
 - Composer
 
 The package has no Composer runtime dependencies beyond PHP. It is nevertheless a WordPress library: its registration classes and most utilities call WordPress APIs. `Encryptor` additionally requires the OpenSSL PHP extension when used.

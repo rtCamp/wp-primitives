@@ -325,7 +325,7 @@ Both callbacks in `args()` are closure-wrapped with a defaulted parameter becaus
 
 ### AbstractAbilityRegistrar
 
-[`AbstractAbilityRegistrar.php`](../inc/Contracts/Abstracts/AbstractAbilityRegistrar.php) — the `Registrable` that registers a group of abilities. Its `register_hooks()` attaches two actions — `wp_abilities_api_categories_init` (registers the shared category) and `wp_abilities_api_init` (registers each ability) — the only hooks those registrations are legal on. Core fires both lazily on first registry access. On cores older than 6.9 the hooks never fire, so the registrar is simply inert and the package's 6.5 floor is unchanged.
+[`AbstractAbilityRegistrar.php`](../inc/Contracts/Abstracts/AbstractAbilityRegistrar.php) — the `Registrable` that registers a group of abilities. Its `register_hooks()` attaches two actions — `wp_abilities_api_categories_init` (registers the shared category) and `wp_abilities_api_init` (registers each ability) — the only hooks those registrations are legal on. Core fires both lazily on first registry access. On cores older than 6.9 the hooks never fire, so the registrar does nothing there.
 
 **Must implement:** `category_slug()`, `category_description()` (the API rejects a category without a non-empty description), and `abilities()` — the `AbstractAbility[]` to register.
 
