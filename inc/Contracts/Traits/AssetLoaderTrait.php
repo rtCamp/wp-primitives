@@ -203,7 +203,7 @@ trait AssetLoaderTrait {
 	 * @param string                                                $filename Path of the module relative to the assets directory, excluding the .js extension.
 	 * @param array<int, string|array{id: string, import?: string}> $deps     Optional. Module dependencies, each a module ID string or an [id, import] array. Inherited from the asset file if empty.
 	 * @param ?string                                               $ver      Optional. Version string. Inherited from the asset file (or filemtime) if null.
-	 * @param array                                                 $args     Optional. The $args array for wp_register_script_module(). Ignored before WordPress 6.9.
+	 * @param array                                                 $args     Optional. The $args array for wp_register_script_module().
 	 *
 	 * @phpstan-param array{
 	 *   in_footer?: bool,

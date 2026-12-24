@@ -75,7 +75,7 @@ These **register**; they don't enqueue. Call `wp_enqueue_script()` / `wp_enqueue
 $this->register_script( 'my-app', 'app', args: [ 'strategy' => 'defer' ] );
 ```
 
-`fetchpriority` and the `register_script_module()` `$args` need WordPress 6.9+, and `module_dependencies` needs 7.0+. Older versions ignore them.
+`module_dependencies` needs WordPress 7.0+. Older versions ignore it.
 
 Asset filenames may contain relative subdirectories. A filename containing `..` is treated as missing.
 
