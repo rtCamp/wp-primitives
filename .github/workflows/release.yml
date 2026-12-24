@@ -1,6 +1,5 @@
 name: Release
 
-# Opens the release pull request and publishes releases with release-please.
 # @see docs/maintainers.md#releasing
 
 on:

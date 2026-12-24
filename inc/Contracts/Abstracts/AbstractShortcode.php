@@ -40,8 +40,6 @@ abstract class AbstractShortcode implements Registrable {
 	/**
 	 * Shortcode callback wrapper.
 	 *
-	 * Parses attributes and delegates to render().
-	 *
 	 * @param array<string, mixed>|'' $atts    Shortcode attributes. Empty string if no attributes are provided.
 	 * @param string|null             $content Enclosed content, or null.
 	 *

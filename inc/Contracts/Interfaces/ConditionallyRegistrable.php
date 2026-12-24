@@ -2,9 +2,6 @@
 /**
  * Interface for Registrable classes whose registration is conditional.
  *
- * Implement this when a class should only register its hooks under certain runtime conditions, such as feature flags,
- * when WP-CLI is active, or an admin request.
- *
  * @package rtCamp\WPPrimitives\Contracts\Interfaces
  * @since 1.0.0
  */

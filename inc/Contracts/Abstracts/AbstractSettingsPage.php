@@ -58,7 +58,7 @@ abstract class AbstractSettingsPage implements Registrable {
 		add_action( 'admin_init', [ $this, 'register_settings' ] );
 		add_action( 'rest_api_init', [ $this, 'register_settings' ] );
 
-		// Use ::get_capability() for the option page capability checks.
+		// options.php requires manage_options to save unless this filter returns another capability.
 		add_filter(
 			'option_page_capability_' . $this->get_option_group(),
 			fn (): string => $this->get_capability()
@@ -108,8 +108,6 @@ abstract class AbstractSettingsPage implements Registrable {
 
 	/**
 	 * Register the settings with the Settings API.
-	 *
-	 * Iterates over get_settings() and calls register_setting() for each.
 	 */
 	public function register_settings(): void {
 		foreach ( $this->get_settings() as $option_name => $args ) {
@@ -119,8 +117,6 @@ abstract class AbstractSettingsPage implements Registrable {
 
 	/**
 	 * Get the option group for register_setting().
-	 *
-	 * Defaults to the page slug. Override if needed.
 	 *
 	 * @return non-empty-string
 	 */

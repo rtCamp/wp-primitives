@@ -21,9 +21,6 @@ namespace rtCamp\WPPrimitives\Utils;
  *     // ... Later, in another hook with the same instance:
  *     $elapsed = $timer->stop( 'render' );
  *
- * start(), stop() and lap() report an empty, duplicate, unstarted or stopped
- * label with `_doing_it_wrong()`. get() and get_all() emit no notices.
- *
  * Times are in seconds, as floats.
  *
  * @since 1.0.0

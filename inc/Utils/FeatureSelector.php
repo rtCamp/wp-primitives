@@ -13,8 +13,7 @@ namespace rtCamp\WPPrimitives\Utils;
 /**
  * Feature-flag registry for a single package.
  *
- * Each instance belongs to one theme or plugin slug, its context. All flag
- * states are stored in one option as an associative array.
+ * All flags for a context (a theme or plugin slug) are stored in one option.
  *
  * For the context "my-plugin" and the flag "dark-mode":
  *
@@ -130,7 +129,6 @@ class FeatureSelector {
 	 * @param string $flag Flag slug as passed to register().
 	 */
 	public function is_enabled( string $flag ): bool {
-		// Unregistered flags are always off.
 		if ( ! isset( $this->flag_keys[ $this->flag_key( $flag ) ] ) ) {
 			return false;
 		}

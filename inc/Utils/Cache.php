@@ -13,25 +13,19 @@ namespace rtCamp\WPPrimitives\Utils;
 /**
  * Class - Cache
  *
- * Typed wrapper over the WordPress object-cache functions. Each cache group is
- * prefixed with the instance's context slug, and {@see Cache::remember_swr()}
- * adds stale-while-revalidate (SWR) regeneration.
+ * Typed wrapper over the WordPress object cache, with each group prefixed by the
+ * context slug. Falsy values such as `false` and `0` are cached like any other value.
  *
  *     $cache = new Cache( 'my-plugin' );
  *     $nav   = $cache->remember( 'nav_items', fn() => build_nav(), 'theme', 300 );
  *
- * Reads and writes go straight to the object cache. Misses are detected with
- * the `$found` argument of `wp_cache_get()`, so falsy values such as `false`
- * and `0` are cached like any other value. See docs/utilities.md.
+ * See docs/utilities.md.
  *
  * @since 1.0.0
  */
 class Cache {
 	/**
-	 * TTL in seconds for the SWR regeneration lock key.
-	 *
-	 * If the regenerating process dies before releasing the lock, the lock
-	 * expires after this many seconds.
+	 * Seconds before the SWR lock expires, in case the regenerating process dies holding it.
 	 */
 	protected const LOCK_TTL = 30;
 
@@ -127,9 +121,7 @@ class Cache {
 	}
 
 	/**
-	 * Flush an entire cache group. Requires WordPress 6.1+.
-	 *
-	 * Returns false when the object-cache drop-in does not support group flushing.
+	 * Flush an entire cache group.
 	 *
 	 * @param string $group Cache group to flush.
 	 *
@@ -153,8 +145,8 @@ class Cache {
 	 *
 	 * Stores one key and takes no lock. For expensive regenerations, use {@see Cache::remember_swr()}.
 	 *
-	 * `$callback` takes no arguments. Capture any parameters in a closure and include them in `$key`, so each variant
-	 *  its own entry:
+	 * `$callback` takes no arguments. Capture parameters in a closure and include them in `$key`, so each variant
+	 * gets its own entry:
 	 *
 	 *     $id    = 42;
 	 *     $posts = $cache->remember(
@@ -164,8 +156,7 @@ class Cache {
 	 *         300
 	 *     );
 	 *
-	 * A falsy return value from `$callback` is cached like any other value. If
-	 * `$callback` throws, the exception propagates and nothing is cached.
+	 * If `$callback` throws, the exception propagates and nothing is cached.
 	 *
 	 * @param string   $key        Cache key.
 	 * @param callable $callback   Called with no arguments on a miss. Its return
@@ -191,7 +182,7 @@ class Cache {
 	/**
 	 * Return a cached value, regenerating it under a lock and serving a stale copy while one caller regenerates.
 	 *
-	 * The stale copy is stored at `{key}_stale` and the lock at `{key}_lock`, so  `$key` must not end in `_stale`
+	 * The stale copy is stored at `{key}_stale` and the lock at `{key}_lock`, so `$key` must not end in `_stale`
 	 * or `_lock`.
 	 *
 	 * Use this instead of {@see Cache::remember()} when regeneration is expensive enough that a thundering herd on expiry matters.
@@ -258,7 +249,6 @@ class Cache {
 	 * Atomically acquire the SWR regeneration lock.
 	 *
 	 * `wp_cache_add()` fails when the key already exists, so only one process acquires the lock.
-	 * The lock expires after {@see Cache::LOCK_TTL} seconds.
 	 *
 	 * @param string $lock_key Lock cache key.
 	 * @param string $group    Caller-supplied cache group.
@@ -271,9 +261,9 @@ class Cache {
 	}
 
 	/**
-	 * Call `$callback`, write the cache entries, release the lock if given, and return the value.
+	 * Generate the value and write the fresh entry, plus a stale copy when `$expiration > 0`.
 	 *
-	 * The stale copy is written only when `$expiration > 0`. The lock is released even when `$callback` throws.
+	 * When `$lock_key` is given, the lock is released even if `$callback` throws.
 	 *
 	 * @param string   $key        Fresh cache key.
 	 * @param string   $stale_key  Stale cache key.

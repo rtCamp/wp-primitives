@@ -27,9 +27,8 @@ trait Loader {
 	private ?Container $container = null;
 
 	/**
-	 * Instantiate each class.
-	 *
-	 * Creates a new instance of each class, registers hooks for each Registrable, and caches each Shareable instance in a per-host Container.
+	 * Instantiate each class once, call register_hooks() on each Registrable that can
+	 * register, and cache Shareable instances.
 	 *
 	 * @param class-string[] $classes Classes to load.
 	 */
@@ -46,14 +45,12 @@ trait Loader {
 
 			$instance = new $class_name();
 
-			// Register hooks if the instance is Registrable.
 			if ( $instance instanceof Registrable ) {
 				if ( ! $instance instanceof ConditionallyRegistrable || $instance->can_register() ) {
 					$instance->register_hooks();
 				}
 			}
 
-			// Cache the instance if it is Shareable.
 			if ( $instance instanceof Shareable ) {
 				$this->container->set( $class_name, $instance );
 			}

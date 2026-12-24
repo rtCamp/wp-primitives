@@ -2,8 +2,6 @@
 /**
  * Loader for WordPress template parts with theme overrides.
  *
- * Allows plugins or child themes to override templates.
- *
  * Usage:
  *
  *   // Plugin: templates in the plugin, theme overrides at theme/my-plugin/.
@@ -90,9 +88,6 @@ class TemplateLoader {
 
 	/**
 	 * Render a template part, echoing its output.
-	 *
-	 * Resolves the template from the child theme, parent theme or package, and loads it with load_template()
-	 * and the filtered arguments.
 	 *
 	 * @param string               $slug Template slug.
 	 * @param string|null          $name Optional. Template variation name.
@@ -299,12 +294,10 @@ class TemplateLoader {
 
 		$paths = [];
 
-		// A child theme is active and the package is not in it.
 		if ( $has_child && ! $in_child ) {
 			$paths[1] = $stylesheet . $this->template_theme_dir;
 		}
 
-		// The package is in neither theme.
 		if ( ! $in_parent && ! $in_child ) {
 			$paths[10] = $template . $this->template_theme_dir;
 		}

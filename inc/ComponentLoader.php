@@ -2,14 +2,6 @@
 /**
  * Component loader for resolving and rendering PHP component partials.
  *
- * A component is a PHP partial with optional built CSS and JS. The loader
- * resolves it in theme hierarchy order (child theme, then parent theme, then
- * plugin), renders the PHP in an isolated scope, and by default registers and
- * enqueues its CSS and JS.
- *
- * Each theme or plugin uses its own subclass with a distinct context, which
- * namespaces its hooks and asset handles.
- *
  * @package rtCamp\WPPrimitives
  * @since   1.0.0
  */
@@ -116,8 +108,6 @@ class ComponentLoader {
 	/**
 	 * Get the asset loader for the parent theme or plugin.
 	 *
-	 * Returns the loader passed to the constructor.
-	 *
 	 * @return AssetLoader Asset loader instance.
 	 *
 	 * @throws \RuntimeException If no asset loader was injected or provided by an override.
@@ -160,12 +150,10 @@ class ComponentLoader {
 
 		$loaders = [];
 
-		// A child theme is active and is not the owner.
 		if ( $has_child && $self_dir !== $stylesheet ) {
 			$loaders[] = new AssetLoader( $stylesheet, get_stylesheet_directory_uri(), $assets_dir );
 		}
 
-		// The owner is neither the parent nor the child theme.
 		if ( $self_dir !== $template && $self_dir !== $stylesheet ) {
 			$loaders[] = new AssetLoader( $template, get_template_directory_uri(), $assets_dir );
 		}
@@ -458,8 +446,8 @@ class ComponentLoader {
 			/**
 			 * Filters whether a component's asset should be registered and enqueued.
 			 *
-			 * Return false to skip auto-enqueue — e.g. for components that are
-			 * imported directly and whose assets are handled elsewhere.
+			 * Return false to skip auto-enqueue, e.g. for components imported
+			 * directly whose assets are handled elsewhere.
 			 *
 			 * @param bool   $enqueue    Whether to register + enqueue the asset.
 			 * @param string $name       Component name.

@@ -22,8 +22,7 @@ abstract class AbstractRESTController extends WP_REST_Controller implements Regi
 	/**
 	 * Route namespace for the REST API routes.
 	 *
-	 * Usually at /wp-json/{namespace}/{route}
-	 * Override in child class with your plugin/theme slug.
+	 * Routes are usually at /wp-json/{namespace}/{route}. Override with your plugin or theme slug.
 	 *
 	 * @var string
 	 */

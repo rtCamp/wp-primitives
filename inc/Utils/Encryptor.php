@@ -15,9 +15,6 @@ namespace rtCamp\WPPrimitives\Utils;
 /**
  * Class - Encryptor
  *
- * Each instance has its own key and cipher. To read the key from another source such as a KMS,
- * override {@see Encryptor::key()}.
- *
  * @since 1.0.0
  */
 class Encryptor {
@@ -120,10 +117,8 @@ class Encryptor {
 			return false;
 		}
 
-		// A valid payload always carries a full IV and a full-length tag. Reject
-		// anything shorter before it reaches OpenSSL: GCM verifies a truncated tag
-		// at its truncated length, so a 13-byte payload (IV + 1 tag byte, empty
-		// ciphertext) would decrypt to '' for 1 in 256 forged tags.
+		// GCM verifies a truncated tag at its truncated length, so without this a
+		// 13-byte payload (IV + 1 tag byte) would decrypt to '' for 1 in 256 forged tags.
 		if ( strlen( $decoded_value ) < static::IV_LENGTH + static::TAG_LENGTH ) {
 			return false;
 		}
@@ -156,10 +151,8 @@ class Encryptor {
 	/**
 	 * Resolve the raw secret.
 	 *
-	 * Subclasses override this to read the secret from another source, such as a KMS or an environment variable.
-	 * Overrides must throw rather than return an empty string.
-	 *
-	 * The secret can be any length. {@see Encryptor::cipher_key()} derives the cipher key from it.
+	 * Override to read the secret from elsewhere, such as a KMS or an environment variable.
+	 * Overrides must throw rather than return an empty string. Any length works; cipher_key() hashes it.
 	 *
 	 * @return string The raw secret.
 	 *
@@ -178,13 +171,8 @@ class Encryptor {
 	/**
 	 * Derive the cipher key passed to OpenSSL.
 	 *
-	 * OpenSSL NUL-pads a short key and truncates a long one. For AES-256, a
-	 * 16-byte secret would become 16 secret bytes and 16 zero bytes, and
-	 * changing only the tail of a long secret would have no effect. Hashing
-	 * turns a secret of any length into a key of the cipher's length.
-	 *
-	 * This method is private so that overrides of {@see Encryptor::key()} still
-	 * go through the derivation.
+	 * The secret is hashed because OpenSSL NUL-pads a short key and truncates a long one.
+	 * Private so that overrides of {@see Encryptor::key()} still go through it.
 	 *
 	 * @return string Key of exactly the cipher's key length.
 	 *

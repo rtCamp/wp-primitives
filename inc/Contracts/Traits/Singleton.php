@@ -2,10 +2,8 @@
 /**
  * Singleton trait.
  *
- * Singletons are an ANTI-PATTERN. Use with caution and only when necessary.
- * In most cases, it's better to use dependency injection.
- *
- * Avoid using this trait in a class meant to be extended by multiple subclasses, as the static instance will be shared across them.
+ * Prefer dependency injection. Don't use this in a class with several subclasses:
+ * they share one static instance.
  *
  * @package rtCamp\WPPrimitives\Contracts\Traits
  * @since 1.0.0
@@ -29,7 +27,7 @@ trait Singleton {
 	/**
 	 * Protected to prevent direct instantiation.
 	 *
-	 * When overloading, assign `static::$instance = $this;` as the first statement in the constructor to ensure `get_instance()` returns the correct object during construction.
+	 * When overriding, assign `static::$instance = $this;` first so get_instance() returns this object during construction.
 	 */
 	protected function __construct() {
 		// To be implemented by the class using the trait.
@@ -37,9 +35,6 @@ trait Singleton {
 
 	/**
 	 * Get the instance of the class.
-	 *
-	 * Before calling `get_instance()` within the constructor, ensure that `static::$instance` has been assigned.
-	 * Do not call in a child class, to prevent the static $instance from being shared across different subclasses.
 	 */
 	public static function get_instance(): static {
 		if ( ! isset( static::$instance ) ) {

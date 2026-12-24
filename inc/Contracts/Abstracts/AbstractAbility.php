@@ -2,8 +2,7 @@
 /**
  * Base class for a WordPress Abilities API ability (WordPress 6.9+).
  *
- * Registration itself is performed by an {@see AbstractAbilityRegistrar}, which registers the shared
- * category and loops its abilities on the Abilities API init hooks.
+ * Registered by an {@see AbstractAbilityRegistrar}.
  *
  * @package rtCamp\WPPrimitives\Contracts\Abstracts
  * @since   1.0.0
@@ -38,8 +37,7 @@ abstract class AbstractAbility {
 	/**
 	 * Return the description of what the ability does.
 	 *
-	 * Written for the caller deciding whether to invoke the ability. For an ability exposed over MCP, that caller is
-	 * the AI agent choosing a tool.
+	 * Written for the caller deciding whether to invoke it, such as an MCP client choosing a tool.
 	 *
 	 * @return string Description.
 	 */
@@ -48,8 +46,7 @@ abstract class AbstractAbility {
 	/**
 	 * Return the slug of the category this ability belongs to.
 	 *
-	 * The Abilities API requires every ability to name a registered category.
-	 * The {@see AbstractAbilityRegistrar} that registers this ability registers the category first, so the two normally return the same slug.
+	 * Usually the same slug as the {@see AbstractAbilityRegistrar} that registers this ability, which registers the category first.
 	 *
 	 * @return string Category slug.
 	 */
