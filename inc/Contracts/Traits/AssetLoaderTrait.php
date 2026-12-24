@@ -130,15 +130,22 @@ trait AssetLoaderTrait {
 	/**
 	 * Register a script.
 	 *
-	 * @param non-empty-string   $handle    Name of the script. Should be unique.
-	 * @param string             $filename  Path of the script relative to the assets directory, excluding the .js extension.
-	 * @param non-empty-string[] $deps      Optional. Registered script handles this depends on. Inherited from the asset file if empty.
-	 * @param ?string            $ver       Optional. Version string. Inherited from the asset file (or filemtime) if null.
-	 * @param bool               $in_footer Optional. Whether to enqueue the script before </body> instead of in the <head>.
+	 * @param non-empty-string   $handle   Name of the script. Should be unique.
+	 * @param string             $filename Path of the script relative to the assets directory, excluding the .js extension.
+	 * @param non-empty-string[] $deps     Optional. Registered script handles this depends on. Inherited from the asset file if empty.
+	 * @param ?string            $ver      Optional. Version string. Inherited from the asset file (or filemtime) if null.
+	 * @param bool|array         $args     Optional. Whether to load the script in the footer, or the $args array for wp_register_script(). An array loads in the footer unless it sets `in_footer` to false.
+	 *
+	 * @phpstan-param bool|array{
+	 *   in_footer?: bool,
+	 *   strategy?: 'async'|'defer',
+	 *   fetchpriority?: 'low'|'auto'|'high',
+	 *   module_dependencies?: array<non-empty-string|array{id: non-empty-string, ...}>,
+	 * } $args
 	 *
 	 * @return bool True on success; false if the asset file is missing.
 	 */
-	protected function register_script( string $handle, string $filename, array $deps = [], ?string $ver = null, bool $in_footer = true ): bool {
+	protected function register_script( string $handle, string $filename, array $deps = [], ?string $ver = null, bool|array $args = true ): bool {
 		$meta = $this->get_asset_meta( $filename, 'js' );
 
 		if ( null === $meta ) {
@@ -147,12 +154,16 @@ trait AssetLoaderTrait {
 
 		[ $deps, $version ] = $this->resolve_deps_and_version( $meta, $deps, $ver );
 
+		if ( is_array( $args ) && ! isset( $args['in_footer'] ) ) {
+			$args += [ 'in_footer' => true ];
+		}
+
 		return wp_register_script(
 			$handle,
 			$this->asset_src( $filename, 'js' ),
 			$deps,
 			$version,
-			$in_footer
+			$args
 		);
 	}
 
@@ -192,11 +203,17 @@ trait AssetLoaderTrait {
 	 * @param string                                                $filename Path of the module relative to the assets directory, excluding the .js extension.
 	 * @param array<int, string|array{id: string, import?: string}> $deps     Optional. Module dependencies, each a module ID string or an [id, import] array. Inherited from the asset file if empty.
 	 * @param ?string                                               $ver      Optional. Version string. Inherited from the asset file (or filemtime) if null.
+	 * @param array                                                 $args     Optional. The $args array for wp_register_script_module().
+	 *
+	 * @phpstan-param array{
+	 *   in_footer?: bool,
+	 *   fetchpriority?: 'low'|'auto'|'high',
+	 * } $args
 	 *
 	 * @return bool False if the asset file is missing, otherwise true. wp_register_script_module()
 	 *              returns void, so a failure after the file check is not reported.
 	 */
-	protected function register_script_module( string $handle, string $filename, array $deps = [], ?string $ver = null ): bool {
+	protected function register_script_module( string $handle, string $filename, array $deps = [], ?string $ver = null, array $args = [] ): bool {
 		$meta = $this->get_asset_meta( $filename, 'js' );
 
 		if ( null === $meta ) {
@@ -217,7 +234,8 @@ trait AssetLoaderTrait {
 			$handle,
 			$this->asset_src( $filename, 'js' ),
 			$module_deps,
-			empty( $version ) ? false : $version
+			empty( $version ) ? false : $version,
+			$args
 		);
 
 		return true;

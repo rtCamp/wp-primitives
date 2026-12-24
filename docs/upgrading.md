@@ -69,6 +69,14 @@ public function render( string $slug, ?string $name = null, array $args = [] ): 
 
 Code that only calls `render()` needs no change.
 
+## Next release: `AssetLoader` accepts `$args`
+
+**Affects:** any class that extends `AssetLoader` and overrides `register_script()` or `register_script_module()`, and calls that use the named argument `in_footer:`.
+
+`register_script()` now takes `bool|array $args = true` in place of `bool $in_footer = true`, and `register_script_module()` has a new `array $args = []` parameter. An override with the old signature causes a fatal error, so update it to match. Replace `in_footer: false` with `args: false`.
+
+Calls that pass the boolean by position need no change.
+
 ## When an upgrade breaks something
 
 Framework failures are mostly loud — see [troubleshooting.md](troubleshooting.md) for the symptom → cause table, then the changelog entry for the release you moved to.
