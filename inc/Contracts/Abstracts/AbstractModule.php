@@ -2,8 +2,7 @@
 /**
  * Abstract Module class.
  *
- * A module groups related Registrable classes together, acting as an intermediary between the plugin's Main class and
- * individual services.
+ * Groups related Registrable classes so the plugin's main class can load them as one.
  *
  * @package rtCamp\WPPrimitives\Contracts\Abstracts
  * @since 1.0.0

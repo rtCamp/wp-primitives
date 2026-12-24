@@ -12,7 +12,7 @@
 
 ---
 
-`wp-primitives` is a zero-dependency **Composer library** meant to be consumed by WordPress plugins and themes. It requires PHP 8.2+ and WordPress 6.5+, and has no Composer runtime dependencies.
+`wp-primitives` is a zero-dependency **Composer library** meant to be consumed by WordPress plugins and themes. It requires PHP 8.2+ and WordPress 6.9+, and has no Composer runtime dependencies.
 
 The library provides:
 

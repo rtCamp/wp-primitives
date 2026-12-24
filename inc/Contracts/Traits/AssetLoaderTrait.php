@@ -73,11 +73,8 @@ trait AssetLoaderTrait {
 	/**
 	 * Whether a filename/extension pair is safe to interpolate into a path.
 	 *
-	 * The extension is joined after a literal dot, so a leading-dot extension
-	 * forms `..` from two values that pass the `..` check on their own.
-	 *
-	 * For example, `has_asset( '/', './outside' )` would build `<base>//../outside`.
-	 * Path separators are rejected in the extension.
+	 * The extension is joined after a literal dot, so a leading-dot extension can
+	 * form `..`: `has_asset( '/', './outside' )` would build `<base>//../outside`.
 	 *
 	 * @param string $filename  Asset path relative to the assets directory, excluding the extension.
 	 * @param string $extension Asset file extension (e.g. 'js', 'css').
@@ -287,7 +284,6 @@ trait AssetLoaderTrait {
 		$manifest_file = sprintf( '%s/%s.asset.php', $base, $filename );
 		$asset_file    = sprintf( '%s/%s.%s', $base, $filename, $extension );
 
-		// Without an asset file, there's nothing to register.
 		if ( ! file_exists( $asset_file ) ) {
 			_doing_it_wrong(
 				static::class,

@@ -2,12 +2,10 @@
 /**
  * Asset loader.
  *
- * Registers WordPress scripts, styles, script modules and block manifests.
- * Consumers extend it or hold an instance.
- *
- * Assets are registered by name relative to the assets directory passed to the
- * constructor. The source URL is built from the base URL, and the dependencies
- * and version are read from the sibling `*.asset.php` manifest.
+ * Registers scripts, styles, script modules and block manifests. Scripts, styles
+ * and modules are named relative to the assets directory, with dependencies and
+ * version read from the sibling `*.asset.php` when present. Block manifest paths
+ * are relative to the base directory.
  *
  * @package rtCamp\WPPrimitives
  *

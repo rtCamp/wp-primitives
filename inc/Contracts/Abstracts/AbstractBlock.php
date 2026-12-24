@@ -58,7 +58,6 @@ abstract class AbstractBlock implements Registrable {
 	public function register_block(): void {
 		$args = $this->get_block_args();
 
-		// Force our render method, overriding any render_callback from get_block_args().
 		$args['render_callback'] = [ $this, 'render' ];
 		$block_dir               = $this->get_block_dir();
 

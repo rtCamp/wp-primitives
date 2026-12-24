@@ -56,8 +56,6 @@ final class FeatureSelectorSettingsPageTest extends TestCase {
 	/**
 	 * Instantiate a concrete FeatureSelectorSettingsPage backed by $selector.
 	 *
-	 * The anonymous class implements the abstract get_selector().
-	 *
 	 * @param FeatureSelector $selector Selector to back the page.
 	 */
 	private function make_page( FeatureSelector $selector ): FeatureSelectorSettingsPage {

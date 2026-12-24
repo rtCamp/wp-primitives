@@ -6,30 +6,19 @@
 >
 	<description>Sniffs for rtcamp/wp-primitives.</description>
 
-	<!-- What to scan: include any root-level PHP files and any folders that contain PHP -->
 	<file>./inc/</file>
 	<file>./tests/</file>
 
-	<!-- These are excluded from the above paths.-->
 	<exclude-pattern>**/node_modules/**</exclude-pattern>
 	<exclude-pattern>**/tests/_output/**</exclude-pattern>
 	<exclude-pattern>**/vendor/**</exclude-pattern>
 
-	<!--
-		How to scan: include CLI args so you don't need to pass them manually
-		Usage instructions: https://github.com/PHPCSStandards/PHP_CodeSniffer/wiki/Usage
-	-->
 	<!-- Show sniff codes and progress. -->
 	<arg value="sp" />
-	<!-- Report file paths relative to the project root. -->
 	<arg name="basepath" value="./" />
-	<!-- Enable colors in report -->
 	<arg name="colors" />
-	<!-- Only lint php files by default -->
 	<arg name="extensions" value="php" />
-	<!-- Cache the scan results for reuse. -->
 	<arg name="cache" value="tests/_output/phpcs-cache.json" />
-	<!-- Enables parallel processing when available for faster results. -->
 	<arg name="parallel" value="20" />
 	<!-- Set severity to 1 to see everything that isn't effectively turned off. -->
 	<arg name="severity" value="1" />
@@ -44,7 +33,7 @@
 		Tests for WordPress version compatibility.
 		https://github.com/WordPress-Coding-Standards/WordPress-Coding-Standards/wiki/Customizable-sniff-properties
 	-->
-	<config name="minimum_wp_version" value="6.5"/>
+	<config name="minimum_wp_version" value="6.9"/>
 
 
 	<rule ref="rtCampWP">
@@ -54,7 +43,6 @@
 		<exclude name="SlevomatCodingStandard.Classes.EmptyLinesAroundClassBraces" />
 	</rule>
 
-	<!-- Limit max. consecutive blank lines to 1 instead of 2. -->
 	<rule ref="Squiz.WhiteSpace.FunctionSpacing">
 		<properties>
 			<property name="spacing" value="1" />

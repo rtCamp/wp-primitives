@@ -2,7 +2,7 @@
 /**
  * Abstract Taxonomy class.
  *
- * Provides a rich base for registering WordPress custom taxonomies.
+ * Base class for a custom taxonomy.
  *
  * Usage:
  *
@@ -124,8 +124,6 @@ abstract class AbstractTaxonomy implements Registrable {
 
 	/**
 	 * Runs after the taxonomy has been registered.
-	 *
-	 * Override to add any additional setup without touching the registration logic.
 	 */
 	public function after_register(): void {}
 

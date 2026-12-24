@@ -50,7 +50,7 @@ final class InterfaceContractsTest extends TestCase {
 		$ref = new ReflectionClass( Shareable::class );
 
 		$this->assertTrue( $ref->isInterface() );
-		// Marker interfaces have no methods — if someone adds one, this catches it.
+		// Fails if someone adds a method to the marker interface.
 		$this->assertSame( [], $ref->getMethods() );
 	}
 

@@ -2,9 +2,7 @@
 /**
  * Abstract User Role class.
  *
- * Provides a versioned approach to registering custom user roles.
- * Uses an option in the database to track the version, so roles are only
- * re-registered when the definition changes.
+ * Registers a custom user role, and re-registers it only when get_version() increases.
  *
  * @package rtCamp\WPPrimitives\Contracts\Abstracts
  * @since 1.0.0
@@ -44,9 +42,8 @@ abstract class AbstractUserRole implements Registrable {
 	/**
 	 * Get the role version.
 	 *
-	 * Increment this number each time the role definition changes.
-	 * The role will only be re-registered when this version exceeds
-	 * the stored version in the database.
+	 * Bump it whenever the role definition changes. The role is re-registered
+	 * only when this exceeds the version stored in the database.
 	 *
 	 * @return positive-int
 	 */
@@ -88,10 +85,9 @@ abstract class AbstractUserRole implements Registrable {
 	/**
 	 * Register or update the role.
 	 *
-	 * Removes the existing role first (if any) to ensure capabilities are refreshed.
+	 * Removes the role first, because add_role() does nothing when the role already exists.
 	 */
 	protected function register_role(): void {
-		// Remove existing role to reset capabilities.
 		remove_role( static::get_slug() );
 
 		// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.custom_role_add_role -- Framework abstraction.

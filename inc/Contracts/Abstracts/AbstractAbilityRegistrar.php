@@ -3,7 +3,6 @@
  * Abstract Ability Registrar.
  *
  * Registers a group of {@see AbstractAbility} instances with the WordPress Abilities API (WordPress 6.9+).
- * The category is registered on `wp_abilities_api_categories_init` and each ability on `wp_abilities_api_init`.
  *
  * @package rtCamp\WPPrimitives\Contracts\Abstracts
  * @since   1.0.0
@@ -81,7 +80,8 @@ abstract class AbstractAbilityRegistrar implements Registrable {
 
 	/**
 	 * Return the category description.
-	 * Written for the caller browsing the category. For abilities exposed over MCP, that caller is an AI agent.
+	 *
+	 * Written for the caller browsing the category, such as an MCP client.
 	 *
 	 * @return string Category description.
 	 */
@@ -101,7 +101,7 @@ abstract class AbstractAbilityRegistrar implements Registrable {
 	/**
 	 * Runs immediately before the abilities are registered.
 	 *
-	 * Empty by default. Override for setup the abilities depend on, such as creating storage or priming options.
+	 * Override for setup the abilities depend on, such as creating storage or priming options.
 	 */
 	protected function before_register(): void {}
 }

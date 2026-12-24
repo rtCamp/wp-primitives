@@ -5,8 +5,6 @@
  * Base class for a service that runs only when its feature flag is enabled.
  * Each feature extends a consumer-defined intermediate class whose get_feature_registry() returns the shared FeatureSelector.
  *
- * The constructor adds the feature to the registry, which the settings page reads.
- *
  * @package rtCamp\WPPrimitives\Contracts\Abstracts
  * @since   1.0.0
  */
@@ -61,11 +59,10 @@ abstract class AbstractFeature implements ConditionallyRegistrable {
 	}
 
 	/**
-	 * Constructor. Self-registers the flag into the shared registry with metadata.
+	 * Constructor. Registers the flag in the shared registry.
 	 *
-	 * Name and description are passed as closures, so their translations load when
-	 * the settings page reads them rather than at construction, which can run
-	 * before init.
+	 * Name and description are closures so their translations load when the
+	 * settings page reads them, not at construction, which can run before init.
 	 */
 	public function __construct() {
 		$this->get_feature_registry()->register(

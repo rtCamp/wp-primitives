@@ -9,7 +9,6 @@ declare( strict_types = 1 );
 
 define( 'TESTS_REPO_ROOT_DIR', dirname( __DIR__, 2 ) );
 
-// Load Composer dependencies (the framework's PSR-4 classes + dev tooling).
 if ( file_exists( TESTS_REPO_ROOT_DIR . '/vendor/autoload.php' ) ) {
 	require_once TESTS_REPO_ROOT_DIR . '/vendor/autoload.php';
 }
@@ -35,11 +34,11 @@ if ( false !== getenv( 'WP_TESTS_DIR' ) ) {
 	$_test_root = getenv( 'WP_PHPUNIT__DIR' );
 } elseif ( file_exists( TESTS_REPO_ROOT_DIR . '/../../../../tests/phpunit/includes/functions.php' ) ) {
 	$_test_root = TESTS_REPO_ROOT_DIR . '/../../../../tests/phpunit';
-} else { // Fallback.
+} else {
 	$_test_root = '/tmp/wordpress-tests-lib';
 }
 
-// Fail with an actionable message instead of a raw "failed to open stream" if none of the paths above found the WordPress test suite.
+// Fail with a clear message instead of a raw "failed to open stream".
 if ( ! file_exists( $_test_root . '/includes/functions.php' ) ) {
 	fwrite(
 		STDERR,
@@ -49,8 +48,6 @@ if ( ! file_exists( $_test_root . '/includes/functions.php' ) ) {
 	exit( 1 );
 }
 
-// Give access to tests_add_filter() function.
 require_once $_test_root . '/includes/functions.php'; // phpcs:ignore WordPressVIPMinimum.Files.IncludingFile.UsingVariable
 
-// Start up the WP testing environment.
 require $_test_root . '/includes/bootstrap.php'; // phpcs:ignore WordPressVIPMinimum.Files.IncludingFile.UsingVariable

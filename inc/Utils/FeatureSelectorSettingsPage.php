@@ -15,15 +15,10 @@ use rtCamp\WPPrimitives\Contracts\Abstracts\AbstractSettingsPage;
 /**
  * Admin settings page for a FeatureSelector registry.
  *
- * Renders one checkbox per registered flag through the Settings API. The form
- * posts to `options.php` with field names of the form
- * `{shared_option_key}[{flag_key}]`, e.g. `my_plugin_features[dark-mode]`.
+ * Renders one checkbox per registered flag. A flag locked by its override
+ * constant is a disabled checkbox, and saving the form keeps its stored value.
  *
- * A flag whose override constant is defined is rendered as a disabled
- * checkbox, and saving the form keeps its stored value.
- *
- * Register flags on the selector before `admin_init`. The flag list is read
- * when the Settings API hooks run, so flags registered after
+ * Register flags before `admin_init`. Flags registered after
  * {@see FeatureSelectorSettingsPage::register_hooks()} still appear.
  *
  * @since 1.0.0
@@ -55,7 +50,7 @@ abstract class FeatureSelectorSettingsPage extends AbstractSettingsPage {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * Slugifies the selector's context and prepends it to the base slug.
+	 * E.g. `my-plugin-features`.
 	 *
 	 * @return non-empty-string
 	 */
@@ -86,7 +81,7 @@ abstract class FeatureSelectorSettingsPage extends AbstractSettingsPage {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * Context `my-plugin` → `My Plugin Features`; empty context → `Features`.
+	 * Context `my-plugin` -> `My Plugin Features`; empty context -> `Features`.
 	 */
 	protected function get_page_title(): string {
 		$context = $this->get_selector()->get_context();
@@ -110,8 +105,6 @@ abstract class FeatureSelectorSettingsPage extends AbstractSettingsPage {
 
 	/**
 	 * {@inheritDoc}
-	 *
-	 * Registers the selector's shared option as an array.
 	 */
 	protected function get_settings(): array {
 		return [
@@ -157,7 +150,6 @@ abstract class FeatureSelectorSettingsPage extends AbstractSettingsPage {
 			$key = $this->get_selector()->flag_key( $slug );
 
 			if ( defined( $this->get_selector()->constant_name( $slug ) ) ) {
-				// Keep the stored value of a flag locked by a constant.
 				if ( array_key_exists( $key, $stored ) ) {
 					$sanitized[ $key ] = (bool) $stored[ $key ];
 				}
@@ -220,10 +212,6 @@ abstract class FeatureSelectorSettingsPage extends AbstractSettingsPage {
 
 	/**
 	 * Render one flag's checkbox.
-	 *
-	 * The checked state comes from {@see FeatureSelector::is_enabled()}. When
-	 * the flag's override constant is defined, the checkbox is disabled and a
-	 * description names the constant.
 	 *
 	 * @param array{slug: string, name: string, description: string} $args Flag metadata.
 	 */

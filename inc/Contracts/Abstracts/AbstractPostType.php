@@ -2,7 +2,7 @@
 /**
  * Abstract Post Type class.
  *
- * Provides a rich base for registering WordPress custom post types.
+ * Base class for a custom post type.
  *
  * Usage:
  *
@@ -140,7 +140,7 @@ abstract class AbstractPostType implements Registrable {
 	/**
 	 * Runs after the post type has been registered.
 	 *
-	 * Override to add any additional setup (e.g. flushing rewrite rules on first activation) without touching the registration logic.
+	 * Override for extra setup, e.g. flushing rewrite rules on first activation.
 	 */
 	public function after_register(): void {}
 

@@ -2,10 +2,9 @@
 /**
  * Interface for Shareable classes.
  *
- * Classes with this interface are cached by {@see rtCamp\WPPrimitives\Contracts\Traits\Loader} and can be retrieved
- * for reuse with ::get_shared().
+ * {@see rtCamp\WPPrimitives\Contracts\Traits\Loader} caches these for retrieval with ::get_shared().
  *
- * Shareable is an ANTI-PATTERN that adds hidden shared state, like Singleton. It should only be used when code needs to retrieve the same instance after loading.
+ * Like Singleton, this adds hidden shared state. Use it only when code needs the same instance after loading.
  *
  * @package rtCamp\WPPrimitives\Contracts\Interfaces
  * @since 1.0.0

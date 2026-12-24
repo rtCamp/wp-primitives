@@ -2,7 +2,7 @@
 /**
  * Abstract Admin Page class.
  *
- * Provides a clean interface for registering WordPress admin menu pages.
+ * Base class for a WordPress admin menu page.
  *
  * @package rtCamp\WPPrimitives\Contracts\Abstracts
  * @since 1.0.0

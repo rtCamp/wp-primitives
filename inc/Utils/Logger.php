@@ -44,8 +44,6 @@ class Logger {
 	/**
 	 * Log a message at an arbitrary PSR-3 level.
 	 *
-	 * Writes nothing when {@see Logger::is_enabled()} returns false.
-	 *
 	 * @param string               $level   PSR-3 level: debug, info, warning, error.
 	 * @param string               $message Message body.
 	 * @param array<string, mixed> $context Optional structured context, appended as JSON.

@@ -1,7 +1,5 @@
 name: Dependabot auto-merge
 
-# Enables auto-merge for Dependabot minor and patch updates.
-#
 # Requires "Allow auto-merge" in the repository settings, and the "Test and Measure" jobs as required
 # status checks so a failing run blocks the merge.
 # @see https://docs.github.com/en/code-security/dependabot/working-with-dependabot/automating-dependabot-with-github-actions

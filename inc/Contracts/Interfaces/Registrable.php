@@ -18,8 +18,6 @@ namespace rtCamp\WPPrimitives\Contracts\Interfaces;
 interface Registrable {
 	/**
 	 * Registers class methods to WordPress.
-	 *
-	 * WordPress actions/filters should be included here.
 	 */
 	public function register_hooks(): void;
 }
