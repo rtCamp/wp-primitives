@@ -58,39 +58,17 @@ trait AssetLoaderTrait {
 	 * @param string $filename  Asset path relative to the assets directory, excluding the extension.
 	 * @param string $extension Asset file extension (e.g. 'js', 'css').
 	 *
-	 * @return bool True if the asset file exists.
+	 * @return bool True if the asset file exists. Always false when the filename contains `..`.
 	 */
 	protected function has_asset( string $filename, string $extension ): bool {
-		if ( ! $this->is_safe_asset_path( $filename, $extension ) ) {
+		// get_asset_meta() relies on this check before a manifest is required.
+		if ( str_contains( $filename, '..' ) ) {
 			return false;
 		}
 
 		$base = $this->base_dir . untrailingslashit( $this->assets_dir );
 
 		return file_exists( sprintf( '%s/%s.%s', $base, $filename, $extension ) );
-	}
-
-	/**
-	 * Whether a filename/extension pair is safe to interpolate into a path.
-	 *
-	 * The extension is joined after a literal dot, so a leading-dot extension can
-	 * form `..`: `has_asset( '/', './outside' )` would build `<base>//../outside`.
-	 *
-	 * @param string $filename  Asset path relative to the assets directory, excluding the extension.
-	 * @param string $extension Asset file extension (e.g. 'js', 'css').
-	 *
-	 * @return bool True if the pair can be safely interpolated.
-	 */
-	private function is_safe_asset_path( string $filename, string $extension ): bool {
-		if ( str_contains( $filename, '..' ) || str_contains( $extension, '..' ) ) {
-			return false;
-		}
-
-		if ( str_starts_with( $extension, '.' ) ) {
-			return false;
-		}
-
-		return ! preg_match( '#[/\\\\]#', $extension );
 	}
 
 	/**
@@ -136,8 +114,7 @@ trait AssetLoaderTrait {
 	 * @param string $manifest_file Path to the manifest file, relative to the base directory. E.g. `build/blocks-manifest.php`.
 	 */
 	protected function register_block_manifest( string $block_path, string $manifest_file ): void {
-		$base          = $this->base_dir;
-		$manifest_path = $base . $manifest_file;
+		$manifest_path = $this->base_dir . $manifest_file;
 		if ( ! file_exists( $manifest_path ) ) {
 			_doing_it_wrong(
 				static::class,
@@ -147,24 +124,7 @@ trait AssetLoaderTrait {
 			return;
 		}
 
-		$blocks_dir = $base . $block_path;
-
-		if ( function_exists( 'wp_register_block_types_from_metadata_collection' ) ) {
-			wp_register_block_types_from_metadata_collection( $blocks_dir, $manifest_path );
-			return;
-		}
-
-		// Fallback for WordPress 6.5 to 6.7: register each block from its own block.json.
-		// phpcs:ignore WordPressVIPMinimum.Files.IncludingFile.UsingVariable -- Existence checked above.
-		$manifest = require $manifest_path;
-
-		if ( ! is_array( $manifest ) ) {
-			return;
-		}
-
-		foreach ( array_keys( $manifest ) as $block_dir ) {
-			register_block_type( $blocks_dir . '/' . (string) $block_dir );
-		}
+		wp_register_block_types_from_metadata_collection( $this->base_dir . $block_path, $manifest_path );
 	}
 
 	/**
@@ -272,19 +232,14 @@ trait AssetLoaderTrait {
 	 * @param string $filename  Asset path relative to the assets directory, excluding the extension.
 	 * @param string $extension Asset file extension (e.g. 'js', 'css').
 	 *
-	 * @return array{version: string, dependencies?: array<int, non-empty-string>}|null Metadata, or null if the filename is rejected (path traversal) or the asset file is missing.
+	 * @return array{version: string, dependencies?: array<int, non-empty-string>}|null Metadata, or null if the asset file is missing or the filename contains `..`.
 	 */
 	private function get_asset_meta( string $filename, string $extension ): ?array {
-		// $filename feeds a require() in read_asset_manifest().
-		if ( ! $this->is_safe_asset_path( $filename, $extension ) ) {
-			return null;
-		}
-
 		$base          = $this->base_dir . untrailingslashit( $this->assets_dir );
 		$manifest_file = sprintf( '%s/%s.asset.php', $base, $filename );
 		$asset_file    = sprintf( '%s/%s.%s', $base, $filename, $extension );
 
-		if ( ! file_exists( $asset_file ) ) {
+		if ( ! $this->has_asset( $filename, $extension ) ) {
 			_doing_it_wrong(
 				static::class,
 				sprintf(

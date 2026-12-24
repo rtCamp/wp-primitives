@@ -59,17 +59,17 @@ An asset is then addressed by a path **relative to `$assets_dir`, without the ex
 
 ### Registration methods
 
-| Method                                                                              | Registers                                                                                                                                                                     | Returns                                                                                                                                                          |
-| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `register_script( $handle, $filename, $deps = [], $ver = null, $in_footer = true )` | a script                                                                                                                                                                      | `bool` from `wp_register_script()`, or `false` if the file is missing                                                                                            |
-| `register_style( $handle, $filename, $deps = [], $ver = null, $media = 'all' )`     | a stylesheet                                                                                                                                                                  | `bool` from `wp_register_style()`, or `false` if missing                                                                                                         |
-| `register_script_module( $handle, $filename, $deps = [], $ver = null )`             | an ES module                                                                                                                                                                  | `false` if the file is missing, else `true` (core's `wp_register_script_module()` returns void, so success past the file check can't be reported more precisely) |
-| `register_block_manifest( $block_path, $manifest_file )`                            | all blocks in a manifest via `wp_register_block_types_from_metadata_collection()` (WordPress 6.8+; falls back to registering each block from its own `block.json` on 6.5–6.7) | `void`                                                                                                                                                           |
-| `has_asset( $filename, $extension )`                                                | —                                                                                                                                                                             | `bool` — does the file exist under base+assets                                                                                                                   |
+| Method                                                                              | Registers                                                                         | Returns                                                                                                                                                          |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `register_script( $handle, $filename, $deps = [], $ver = null, $in_footer = true )` | a script                                                                          | `bool` from `wp_register_script()`, or `false` if the file is missing                                                                                            |
+| `register_style( $handle, $filename, $deps = [], $ver = null, $media = 'all' )`     | a stylesheet                                                                      | `bool` from `wp_register_style()`, or `false` if missing                                                                                                         |
+| `register_script_module( $handle, $filename, $deps = [], $ver = null )`             | an ES module                                                                      | `false` if the file is missing, else `true` (core's `wp_register_script_module()` returns void, so success past the file check can't be reported more precisely) |
+| `register_block_manifest( $block_path, $manifest_file )`                            | all blocks in a manifest via `wp_register_block_types_from_metadata_collection()` | `void`                                                                                                                                                           |
+| `has_asset( $filename, $extension )`                                                | —                                                                                 | `bool` — does the file exist under base+assets                                                                                                                   |
 
 These **register**; they don't enqueue. Call `wp_enqueue_script()` / `wp_enqueue_style()` with the handle afterwards (the `ComponentLoader` does this for you for component assets).
 
-Asset filenames may contain relative subdirectories but may not contain `..`. The extension must be a bare suffix without a leading dot or path separator. Unsafe paths are rejected before the filesystem is probed.
+Asset filenames may contain relative subdirectories. A filename containing `..` is treated as missing.
 
 ### The `*.asset.php` manifest
 
@@ -80,14 +80,6 @@ This is the convenience that makes `AssetLoader` worth using. The `@wordpress/sc
 3. falls back to the asset's **`filemtime()`** as the version when the manifest doesn't supply one — so cache-busting works even without a build manifest.
 
 Explicit `$deps` / `$ver` arguments always win over the manifest. Pass `$deps` empty and `$ver` null to inherit from the manifest, which is the common case.
-
-```php
-$assets = new AssetLoader( MY_PLUGIN_PATH, MY_PLUGIN_URL, 'build' );
-add_action( 'wp_enqueue_scripts', function () use ( $assets ) {
-    $assets->register_script( 'my-app', 'app' );   // deps + version from build/app.asset.php
-    wp_enqueue_script( 'my-app' );
-} );
-```
 
 ### AssetLoaderTrait
 
@@ -106,7 +98,8 @@ final class Assets implements Registrable {
     }
 
     public function register_assets(): void {
-        $this->register_script( 'my-app', 'app' );
+        $this->register_script( 'my-app', 'app' );   // deps + version from build/app.asset.php
+        wp_enqueue_script( 'my-app' );
     }
 }
 ```
