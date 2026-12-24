@@ -8,6 +8,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Repository files for outside contributors. Bug report and feature request issue forms replace blank issues, and `config.yml` sends security reports to private vulnerability reporting. `.github/CODEOWNERS` requests reviews from the maintainers. `.github/labels.yml` records the label set shared across the rtCamp framework repositories, plus this repository's `Scope:` labels, for maintainers to apply with `gh label create --force`. `.github/release.yml` now groups GitHub's generated release notes by those labels. All of it stays under `.github/`, which the Composer archive already leaves out.
 
+## [2.3.0](https://github.com/rtCamp/wp-primitives/compare/v2.2.0...v2.3.0) (2026-12-24)
+
+
+### Added
+
+* accept $args in AssetLoader::register_script() and register_script_module() ([#151](https://github.com/rtCamp/wp-primitives/issues/151)) ([15d4881](https://github.com/rtCamp/wp-primitives/commit/15d488158404f64379e94f3046e74d145635b5c4))
+* add AssetLoaderTrait ([#150](https://github.com/rtCamp/wp-primitives/issues/150)) ([bea54f8](https://github.com/rtCamp/wp-primitives/commit/bea54f8df4ef8893caab3d4d84d7d6af4bbe2b8b))
+* set script translations from AssetLoader ([#152](https://github.com/rtCamp/wp-primitives/issues/152)) ([8743977](https://github.com/rtCamp/wp-primitives/commit/874397721e4ceab6beed415b37603f614b06319f))
+
+
+### Changed
+
+* require WordPress 6.9 or newer ([#156](https://github.com/rtCamp/wp-primitives/issues/156)) ([fbc9cbe](https://github.com/rtCamp/wp-primitives/commit/fbc9cbe76c1a486500f34350c3ec0769dffe2b9e))
+
 ## [2.2.0](https://github.com/rtCamp/wp-primitives/compare/v2.1.0...v2.2.0) (2026-12-22)
 
 
