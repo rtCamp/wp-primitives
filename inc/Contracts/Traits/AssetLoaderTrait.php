@@ -154,7 +154,7 @@ trait AssetLoaderTrait {
 
 		[ $deps, $version ] = $this->resolve_deps_and_version( $meta, $deps, $ver );
 
-		if ( is_array( $args ) ) {
+		if ( is_array( $args ) && ! isset( $args['in_footer'] ) ) {
 			$args += [ 'in_footer' => true ];
 		}
 
