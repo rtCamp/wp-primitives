@@ -41,7 +41,7 @@ This keeps the search list minimal and correct without the consumer configuring 
 
 ## AssetLoader
 
-[`inc/AssetLoader.php`](../inc/AssetLoader.php) — a concrete, injectable loader for built front-end assets. It's a plain class (not a trait) specifically so it has an **instance identity**: a consumer either extends it or holds one and passes it around. It's the building block the other two loaders resolve assets through.
+[`inc/AssetLoader.php`](../inc/AssetLoader.php) — a concrete, injectable loader for built front-end assets. It has an **instance identity**: a consumer either extends it or holds one and passes it around. It's the building block the other two loaders resolve assets through. If nothing else needs the loader, use [`AssetLoaderTrait`](#assetloadertrait) instead.
 
 ### Construction
 
@@ -59,17 +59,17 @@ An asset is then addressed by a path **relative to `$assets_dir`, without the ex
 
 ### Registration methods
 
-| Method                                                                              | Registers                                                                                                                                                                     | Returns                                                                                                                                                          |
-| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `register_script( $handle, $filename, $deps = [], $ver = null, $in_footer = true )` | a script                                                                                                                                                                      | `bool` from `wp_register_script()`, or `false` if the file is missing                                                                                            |
-| `register_style( $handle, $filename, $deps = [], $ver = null, $media = 'all' )`     | a stylesheet                                                                                                                                                                  | `bool` from `wp_register_style()`, or `false` if missing                                                                                                         |
-| `register_script_module( $handle, $filename, $deps = [], $ver = null )`             | an ES module                                                                                                                                                                  | `false` if the file is missing, else `true` (core's `wp_register_script_module()` returns void, so success past the file check can't be reported more precisely) |
-| `register_block_manifest( $block_path, $manifest_file )`                            | all blocks in a manifest via `wp_register_block_types_from_metadata_collection()` (WordPress 6.8+; falls back to registering each block from its own `block.json` on 6.5–6.7) | `void`                                                                                                                                                           |
-| `has_asset( $filename, $extension )`                                                | —                                                                                                                                                                             | `bool` — does the file exist under base+assets                                                                                                                   |
+| Method                                                                              | Registers                                                                         | Returns                                                                                                                                                          |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `register_script( $handle, $filename, $deps = [], $ver = null, $in_footer = true )` | a script                                                                          | `bool` from `wp_register_script()`, or `false` if the file is missing                                                                                            |
+| `register_style( $handle, $filename, $deps = [], $ver = null, $media = 'all' )`     | a stylesheet                                                                      | `bool` from `wp_register_style()`, or `false` if missing                                                                                                         |
+| `register_script_module( $handle, $filename, $deps = [], $ver = null )`             | an ES module                                                                      | `false` if the file is missing, else `true` (core's `wp_register_script_module()` returns void, so success past the file check can't be reported more precisely) |
+| `register_block_manifest( $block_path, $manifest_file )`                            | all blocks in a manifest via `wp_register_block_types_from_metadata_collection()` | `void`                                                                                                                                                           |
+| `has_asset( $filename, $extension )`                                                | —                                                                                 | `bool` — does the file exist under base+assets                                                                                                                   |
 
 These **register**; they don't enqueue. Call `wp_enqueue_script()` / `wp_enqueue_style()` with the handle afterwards (the `ComponentLoader` does this for you for component assets).
 
-Asset filenames may contain relative subdirectories but may not contain `..`. The extension must be a bare suffix without a leading dot or path separator. Unsafe paths are rejected before the filesystem is probed.
+Asset filenames may contain relative subdirectories. A filename containing `..` is treated as missing.
 
 ### The `*.asset.php` manifest
 
@@ -81,13 +81,30 @@ This is the convenience that makes `AssetLoader` worth using. The `@wordpress/sc
 
 Explicit `$deps` / `$ver` arguments always win over the manifest. Pass `$deps` empty and `$ver` null to inherit from the manifest, which is the common case.
 
+### AssetLoaderTrait
+
+[`inc/Contracts/Traits/AssetLoaderTrait.php`](../inc/Contracts/Traits/AssetLoaderTrait.php) holds the registration methods above as `protected`, for a class that already has a parent or shouldn't expose them. Call `configure_asset_loader()` before registering anything:
+
 ```php
-$assets = new AssetLoader( MY_PLUGIN_PATH, MY_PLUGIN_URL, 'build' );
-add_action( 'wp_enqueue_scripts', function () use ( $assets ) {
-    $assets->register_script( 'my-app', 'app' );   // deps + version from build/app.asset.php
-    wp_enqueue_script( 'my-app' );
-} );
+final class Assets implements Registrable {
+    use AssetLoaderTrait;
+
+    public function __construct() {
+        $this->configure_asset_loader( MY_PLUGIN_PATH, MY_PLUGIN_URL, 'build' );
+    }
+
+    public function register_hooks(): void {
+        add_action( 'wp_enqueue_scripts', [ $this, 'register_assets' ] );
+    }
+
+    public function register_assets(): void {
+        $this->register_script( 'my-app', 'app' );   // deps + version from build/app.asset.php
+        wp_enqueue_script( 'my-app' );
+    }
+}
 ```
+
+`handle()` and `HANDLE_PREFIX` are only on `AssetLoader`, because PHP doesn't let a class redefine a constant from a trait it uses. `ComponentLoader` needs an `AssetLoader` instance.
 
 ---
 

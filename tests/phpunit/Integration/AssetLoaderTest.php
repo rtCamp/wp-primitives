@@ -195,8 +195,6 @@ final class AssetLoaderTest extends TestCase {
 	}
 
 	public function test_register_block_manifest_registers_collection(): void {
-		// WP 6.8+ registers the block through the manifest collection API. WP 6.5 to 6.7
-		// registers it from block.json on disk.
 		$this->write_asset(
 			'build/blocks/example/block.json',
 			'{"$schema":"https://schemas.wp.org/trunk/block.json","apiVersion":3,"name":"wp-primitives/example","title":"Example","category":"widgets"}'
@@ -213,25 +211,6 @@ final class AssetLoaderTest extends TestCase {
 		);
 
 		\WP_Block_Type_Registry::get_instance()->unregister( 'wp-primitives/example' );
-	}
-
-	public function test_legacy_fallback_ignores_a_manifest_that_is_not_an_array(): void {
-		if ( function_exists( 'wp_register_block_types_from_metadata_collection' ) ) {
-			$this->markTestSkipped( 'The per-block fallback only runs on WordPress < 6.8.' );
-		}
-
-		$this->write_asset(
-			'build/blocks/example/block.json',
-			'{"$schema":"https://schemas.wp.org/trunk/block.json","apiVersion":3,"name":"wp-primitives/example","title":"Example","category":"widgets"}'
-		);
-		$this->write_asset( 'build/blocks-manifest.php', '<?php return "not-a-manifest";' );
-
-		$this->loader->register_block_manifest( 'build/blocks', 'build/blocks-manifest.php' );
-
-		$this->assertFalse(
-			\WP_Block_Type_Registry::get_instance()->is_registered( 'wp-primitives/example' ),
-			'a malformed manifest must register nothing rather than fatal'
-		);
 	}
 
 	public function test_missing_block_manifest_warns_and_skips_registration(): void {
@@ -258,37 +237,23 @@ final class AssetLoaderTest extends TestCase {
 	}
 
 	public function test_register_script_rejects_path_traversal_in_filename(): void {
-		// A `..` in the filename would let the required .asset.php file escape the assets directory.
-		$this->assertFalse( $this->loader->register_script( 'evil', '../../wp-config' ) );
+		$this->setExpectedIncorrectUsage( AssetLoader::class );
+
+		// Both files exist, so only the `..` check stops the manifest from being required.
+		$this->write_asset( 'assets/build/js/app.js', '' );
+		$this->write_asset( 'outside.js', '' );
+		$this->write_asset( 'outside.asset.php', '<?php throw new \RuntimeException( "Manifest outside the assets directory was loaded." );' );
+
+		$this->assertFalse( $this->loader->register_script( 'evil', '../../outside' ) );
 		$this->assertNull( $this->registered_script( 'evil' ) );
 	}
 
 	public function test_has_asset_rejects_path_traversal_in_the_filename(): void {
 		$this->write_asset( 'assets/build/js/real.js', '' );
+		$this->write_asset( 'outside.js', '' );
 
 		$this->assertTrue( $this->loader->has_asset( 'js/real', 'js' ) );
-		$this->assertFalse( $this->loader->has_asset( '../../wp-config', 'php' ) );
-	}
-
-	public function test_has_asset_rejects_traversal_built_from_the_extension(): void {
-		// The extension is joined after a literal dot, so a leading-dot extension
-		// forms `..` even though neither argument contains it: '/' + '.' +
-		// './outside' resolves to <base>//../outside.
-		$this->assertFalse( $this->loader->has_asset( '/', './outside' ) );
-		$this->assertFalse( $this->loader->has_asset( 'js/real', '../../wp-config' ) );
-		$this->assertFalse( $this->loader->has_asset( 'js/real', 'js/../../escape' ) );
-	}
-
-	public function test_has_asset_probe_cannot_reach_a_file_outside_the_assets_dir(): void {
-		$this->write_asset( 'assets/build/js/real.js', '' );
-		$this->write_asset( 'outside.txt', 'secret' );
-
-		$filename  = '/';
-		$extension = './../outside.txt';
-		$base      = trailingslashit( $this->temp_dir ) . 'assets/build';
-
-		$this->assertFileExists( sprintf( '%s/%s.%s', $base, $filename, $extension ) );
-		$this->assertFalse( $this->loader->has_asset( $filename, $extension ) );
+		$this->assertFalse( $this->loader->has_asset( '../../outside', 'js' ) );
 	}
 
 	/**
