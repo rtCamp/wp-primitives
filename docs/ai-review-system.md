@@ -33,7 +33,7 @@ How GitHub Copilot code-review instructions and AI-agent guidance are authored, 
 ```
 framework  ai/primitives-php.instructions.md   (edit rules here)
    |
-   |  composer require/update  ->  lands in each package's vendor/
+   |  composer require/update  ->  lands in each package's vendor/ (or vendor-prefixed/)
    v
 plugins/<slug>/vendor/rtcamp/wp-primitives/ai/primitives-php.instructions.md
    |
