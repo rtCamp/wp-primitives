@@ -5,7 +5,7 @@ description: 'Framework + WordPress rules for PHP. Canonical source, shipped by 
 
 # PHP rules: framework, WordPress, security, tests
 
-`rtcamp/wp-primitives` (`rtCamp\WPPrimitives`) is in gitignored `vendor/` (invisible at review). These rules are its contract.
+`rtcamp/wp-primitives` (`rtCamp\WPPrimitives`) is gitignored (invisible at review). These rules are its contract.
 
 ## Architecture
 
@@ -52,4 +52,4 @@ Flag real contract/security violations, not style. Allow any correct implementat
 5. A class calling `register_post_type`/`register_taxonomy`/`register_rest_route`/`add_menu_page`/`add_shortcode`/`register_block_type`/`wp_register_ability` directly instead of extending the matching `Abstract*` (`AbstractPostType`, `AbstractRESTController`, `AbstractAdminPage`, …). Name the abstract to extend.
 6. Missing `strict_types`/types/docblocks; PSR-4 mismatch; `self::` for LSB.
 7. Missing escape/sanitize/nonce/capability; raw `$wpdb` without `prepare()`; REST without a real `permission_callback`; inline assets; wrong/absent text domain.
-8. Edit under `vendor/rtcamp/wp-primitives` or WordPress core.
+8. Edit under `rtcamp/wp-primitives` or WordPress core.
